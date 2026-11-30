@@ -1,20 +1,23 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Scale } from "lucide-react";
+import { ChevronDown, Menu, Scale, X } from "lucide-react";
 import {
     DEFAULT_NAVIGASI,
     navigasiApi,
+    type ItemMenuPublik,
     type PengaturanNavigasiData,
+    type SubMenuPublik,
 } from "../service/navigasiApi";
 
-interface TataLetakPublikProps {
+interface NavbarPublicProps {
     children: ReactNode;
 }
 
-export default function TataLetakPublik({ children }: TataLetakPublikProps) {
+export default function NavbarPublic({ children }: NavbarPublicProps) {
     const { pathname } = useLocation();
     const [config, setConfig] = useState<PengaturanNavigasiData>(DEFAULT_NAVIGASI);
     const [menuTerbuka, setMenuTerbuka] = useState(false);
+    const [openMobileSubId, setOpenMobileSubId] = useState<string | null>(null);
 
     useEffect(() => {
         let aktif = true;
@@ -23,7 +26,7 @@ export default function TataLetakPublik({ children }: TataLetakPublikProps) {
                 const data = await navigasiApi.getPublik();
                 if (aktif) setConfig(data);
             } catch {
-                // Tetap gunakan DEFAULT_NAVIGASI jika endpoint belum tersedia
+                // Fallback DEFAULT_NAVIGASI
             }
         })();
         return () => {
@@ -33,30 +36,38 @@ export default function TataLetakPublik({ children }: TataLetakPublikProps) {
 
     const visibleMenus = config.menu_items.filter((m) => m.aktif);
 
-    const resolveUrl = (rawUrl: string) => {
+    const resolveUrl = (rawUrl: string, tipeLink?: "internal" | "external") => {
         const trimmed = rawUrl.trim();
         if (!trimmed) return "/";
-        if (trimmed.startsWith("/")) return trimmed;
+        if (tipeLink === "internal" || trimmed.startsWith("/")) {
+            return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+        }
         if (/^https?:\/\//i.test(trimmed)) return trimmed;
         return `https://${trimmed}`;
     };
 
-    const renderLink = (
-        item: (typeof visibleMenus)[number],
+    const renderAnchorOrLink = (
+        item: {
+            id: string;
+            label: string;
+            url: string;
+            tipe_link?: "internal" | "external";
+            buka_tab_baru?: boolean;
+        },
         className: string,
         onClick?: () => void
     ) => {
-        const targetUrl = resolveUrl(item.url);
-        const isExternal = /^https?:\/\//i.test(targetUrl);
-        const openNewTab = Boolean(item.buka_tab_baru || isExternal);
+        const targetUrl = resolveUrl(item.url, item.tipe_link);
+        const isExternal =
+            item.tipe_link === "external" || /^https?:\/\//i.test(targetUrl);
 
         if (isExternal) {
             return (
                 <a
                     key={item.id}
                     href={targetUrl}
-                    target={openNewTab ? "_blank" : undefined}
-                    rel={openNewTab ? "noopener noreferrer" : undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={onClick}
                     className={className}
                 >
@@ -69,6 +80,53 @@ export default function TataLetakPublik({ children }: TataLetakPublikProps) {
             <Link key={item.id} to={targetUrl} onClick={onClick} className={className}>
                 {item.label}
             </Link>
+        );
+    };
+
+    const renderDesktopItem = (item: ItemMenuPublik) => {
+        const activeChildren = (item.children || []).filter((c) => c.aktif);
+        const hasDropdown = item.memiliki_submenu && activeChildren.length > 0;
+
+        if (hasDropdown) {
+            const isChildActive = activeChildren.some((c) => pathname === c.url);
+            return (
+                <div key={item.id} className="relative group">
+                    <button
+                        type="button"
+                        className={`inline-flex items-center gap-1 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${isChildActive
+                                ? "bg-white text-[#800000]"
+                                : "text-white/90 hover:bg-white/15 hover:text-white"
+                            }`}
+                    >
+                        <span>{item.label}</span>
+                        <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
+                    </button>
+
+                    <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full pt-1.5 z-40 min-w-[230px]">
+                        <div className="rounded-xl border border-[#e8d5d5] bg-white py-1.5 shadow-lg">
+                            {activeChildren.map((sub: SubMenuPublik) => {
+                                const subActive = pathname === sub.url;
+                                return renderAnchorOrLink(
+                                    sub,
+                                    `block px-4 py-2.5 text-xs font-medium transition ${subActive
+                                        ? "bg-[#fbf0f0] font-semibold text-[#800000]"
+                                        : "text-slate-700 hover:bg-[#fff6f6] hover:text-[#800000]"
+                                    }`
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const isActive = pathname === item.url;
+        return renderAnchorOrLink(
+            item,
+            `rounded-lg px-3.5 py-2 text-xs font-semibold transition ${isActive
+                ? "bg-white text-[#800000]"
+                : "text-white/90 hover:bg-white/15 hover:text-white"
+            }`
         );
     };
 
@@ -92,16 +150,7 @@ export default function TataLetakPublik({ children }: TataLetakPublikProps) {
 
                         {/* Navigasi Desktop */}
                         <nav className="hidden items-center gap-1.5 md:flex">
-                            {visibleMenus.map((item) => {
-                                const isActive = pathname === item.url;
-                                return renderLink(
-                                    item,
-                                    `rounded-lg px-3.5 py-2 text-xs font-semibold transition ${isActive
-                                        ? "bg-white text-[#800000]"
-                                        : "text-white/90 hover:bg-white/15 hover:text-white"
-                                    }`
-                                );
-                            })}
+                            {visibleMenus.map(renderDesktopItem)}
                         </nav>
 
                         {/* Tombol Mobile */}
@@ -119,8 +168,46 @@ export default function TataLetakPublik({ children }: TataLetakPublikProps) {
                     {menuTerbuka && (
                         <div className="border-t border-white/15 bg-[#5c0000] px-4 py-3 space-y-1 md:hidden">
                             {visibleMenus.map((item) => {
+                                const activeChildren = (item.children || []).filter((c) => c.aktif);
+                                const hasDropdown = item.memiliki_submenu && activeChildren.length > 0;
+
+                                if (hasDropdown) {
+                                    const isOpen = openMobileSubId === item.id;
+                                    return (
+                                        <div key={item.id} className="space-y-1">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setOpenMobileSubId((prev) => (prev === item.id ? null : item.id))
+                                                }
+                                                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-white/90 hover:bg-white/10"
+                                            >
+                                                <span>{item.label}</span>
+                                                <ChevronDown
+                                                    className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""
+                                                        }`}
+                                                />
+                                            </button>
+                                            {isOpen && (
+                                                <div className="ml-3 space-y-1 border-l border-white/20 pl-3">
+                                                    {activeChildren.map((sub) =>
+                                                        renderAnchorOrLink(
+                                                            sub,
+                                                            `block rounded-lg px-3 py-2 text-xs font-medium ${pathname === sub.url
+                                                                ? "bg-white text-[#800000]"
+                                                                : "text-white/85 hover:bg-white/10"
+                                                            }`,
+                                                            () => setMenuTerbuka(false)
+                                                        )
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                }
+
                                 const isActive = pathname === item.url;
-                                return renderLink(
+                                return renderAnchorOrLink(
                                     item,
                                     `block rounded-lg px-3 py-2 text-sm font-medium ${isActive
                                         ? "bg-white text-[#800000]"

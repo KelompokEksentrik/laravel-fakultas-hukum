@@ -1,9 +1,25 @@
-export interface ItemMenuPublik {
+export interface SubMenuPublik {
     id: string;
     label: string;
+    tipe_link: "internal" | "external";
     url: string;
     aktif: boolean;
     buka_tab_baru?: boolean;
+    dibuat_oleh?: string;
+    dibuat_pada?: string;
+}
+
+export interface ItemMenuPublik {
+    id: string;
+    label: string;
+    memiliki_submenu: boolean;
+    tipe_link: "internal" | "external";
+    url: string;
+    aktif: boolean;
+    buka_tab_baru?: boolean;
+    dibuat_oleh?: string;
+    dibuat_pada?: string;
+    children: SubMenuPublik[];
 }
 
 export interface PengaturanNavigasiData {
@@ -22,13 +38,46 @@ export const DEFAULT_NAVIGASI: PengaturanNavigasiData = {
     brand_judul: "Fakultas Hukum UNPAM",
     brand_subjudul: "Universitas Pamulang",
     menu_items: [
-        { id: "beranda", label: "Beranda", url: "/", aktif: true, buka_tab_baru: false },
-        { id: "dosen", label: "Dosen", url: "/dosen", aktif: true, buka_tab_baru: false },
-        { id: "peta-kurikulum", label: "Peta Kurikulum", url: "/peta-kurikulum", aktif: true, buka_tab_baru: false },
+        {
+            id: "beranda",
+            label: "BERANDA",
+            memiliki_submenu: false,
+            tipe_link: "internal",
+            url: "/",
+            aktif: true,
+            buka_tab_baru: false,
+            dibuat_oleh: "admin",
+            dibuat_pada: "30 November 2026 22:00:00",
+            children: [],
+        },
+        {
+            id: "dosen",
+            label: "DOSEN",
+            memiliki_submenu: false,
+            tipe_link: "internal",
+            url: "/dosen",
+            aktif: true,
+            buka_tab_baru: false,
+            dibuat_oleh: "admin",
+            dibuat_pada: "30 November 2026 22:00:00",
+            children: [],
+        },
+        {
+            id: "peta-kurikulum",
+            label: "PETA KURIKULUM",
+            memiliki_submenu: false,
+            tipe_link: "internal",
+            url: "/peta-kurikulum",
+            aktif: true,
+            buka_tab_baru: false,
+            dibuat_oleh: "admin",
+            dibuat_pada: "30 November 2026 22:00:00",
+            children: [],
+        },
     ],
     footer_deskripsi:
         "Program Studi S-1 Ilmu Hukum — Pengembangan kurikulum berbasis Outcome-Based Education (OBE).",
-    footer_hak_cipta: "© Fakultas Hukum Universitas Pamulang",
+    footer_hak_cipta: "© 2026 Fakultas Hukum Universitas Pamulang",
 };
 
 const API_BASE =
@@ -49,6 +98,49 @@ const getAdminHeaders = (): HeadersInit => {
     };
 };
 
+// Normalisasi agar data JSON lama tetap aman saat dibaca
+function normalizeMenuItems(raw: any[]): ItemMenuPublik[] {
+    if (!Array.isArray(raw)) return [];
+    return raw.map((item) => {
+        const children: SubMenuPublik[] = Array.isArray(item.children)
+            ? item.children.map((sub: any) => ({
+                id: String(sub.id ?? Date.now()),
+                label: String(sub.label ?? ""),
+                tipe_link:
+                    sub.tipe_link === "external" || /^https?:\/\//i.test(String(sub.url ?? ""))
+                        ? "external"
+                        : "internal",
+                url: String(sub.url ?? ""),
+                aktif: Boolean(sub.aktif),
+                buka_tab_baru: Boolean(sub.buka_tab_baru),
+                dibuat_oleh: sub.dibuat_oleh || "admin",
+                dibuat_pada: sub.dibuat_pada || "-",
+            }))
+            : [];
+
+        const hasSub =
+            typeof item.memiliki_submenu === "boolean"
+                ? item.memiliki_submenu
+                : children.length > 0;
+
+        return {
+            id: String(item.id ?? Date.now()),
+            label: String(item.label ?? ""),
+            memiliki_submenu: hasSub,
+            tipe_link:
+                item.tipe_link === "external" || /^https?:\/\//i.test(String(item.url ?? ""))
+                    ? "external"
+                    : "internal",
+            url: String(item.url ?? ""),
+            aktif: Boolean(item.aktif),
+            buka_tab_baru: Boolean(item.buka_tab_baru),
+            dibuat_oleh: item.dibuat_oleh || "admin",
+            dibuat_pada: item.dibuat_pada || "-",
+            children,
+        };
+    });
+}
+
 export const navigasiApi = {
     async getPublik(): Promise<PengaturanNavigasiData> {
         const res = await fetch(`${API_BASE}/api/v1/publik/navigasi`, {
@@ -56,7 +148,12 @@ export const navigasiApi = {
         });
         if (!res.ok) throw new Error("Gagal memuat navigasi publik.");
         const json = await res.json();
-        return { ...DEFAULT_NAVIGASI, ...(json.data || {}) };
+        const data = json.data || {};
+        return {
+            ...DEFAULT_NAVIGASI,
+            ...data,
+            menu_items: normalizeMenuItems(data.menu_items ?? DEFAULT_NAVIGASI.menu_items),
+        };
     },
 
     async getAdmin(): Promise<PengaturanNavigasiData> {
@@ -65,7 +162,12 @@ export const navigasiApi = {
         });
         if (!res.ok) throw new Error("Gagal memuat pengaturan navigasi admin.");
         const json = await res.json();
-        return { ...DEFAULT_NAVIGASI, ...(json.data || {}) };
+        const data = json.data || {};
+        return {
+            ...DEFAULT_NAVIGASI,
+            ...data,
+            menu_items: normalizeMenuItems(data.menu_items ?? DEFAULT_NAVIGASI.menu_items),
+        };
     },
 
     async updateAdmin(payload: PengaturanNavigasiData): Promise<PengaturanNavigasiData> {
@@ -76,6 +178,11 @@ export const navigasiApi = {
         });
         if (!res.ok) throw new Error("Gagal menyimpan pengaturan navigasi.");
         const json = await res.json();
-        return { ...DEFAULT_NAVIGASI, ...(json.data || {}) };
+        const data = json.data || {};
+        return {
+            ...DEFAULT_NAVIGASI,
+            ...data,
+            menu_items: normalizeMenuItems(data.menu_items ?? payload.menu_items),
+        };
     },
 };

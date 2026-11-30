@@ -81,11 +81,31 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
         return (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
                 <div className="relative flex items-center justify-center w-24 h-24">
-                    <div className="absolute inset-0 rounded-full border-4 border-slate-200 border-t-blue-600 animate-spin" />
+                    <svg
+                        viewBox="0 0 100 100"
+                        className="absolute inset-0 h-full w-full animate-spin"
+                        style={{ animationDuration: "1.1s" }}
+                        aria-hidden="true"
+                    >
+                        <defs>
+                            <linearGradient id="unpamArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
+                                <stop offset="45%" stopColor="#0284c7" stopOpacity="0.85" />
+                                <stop offset="100%" stopColor="#2563eb" stopOpacity="0.1" />
+                            </linearGradient>
+                        </defs>
+                        <path
+                            d="M 50 6 A 44 44 0 0 1 91 34"
+                            fill="none"
+                            stroke="url(#unpamArcGrad)"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                        />
+                    </svg>
                     <img
                         src={DEFAULT_LOGO_UNPAM}
                         alt="Memuat Universitas Pamulang"
-                        className="h-14 w-14 rounded-full object-contain"
+                        className="h-12 w-12 rounded-full object-contain"
                     />
                 </div>
             </div>

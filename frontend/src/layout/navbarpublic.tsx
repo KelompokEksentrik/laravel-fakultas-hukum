@@ -23,6 +23,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openMobileSubId, setOpenMobileSubId] = useState<string | null>(null);
     const [bahasa, setBahasa] = useState<"id" | "en">("id");
+    const [isScrolled, setIsScrolled] = useState(false);
     const navWrapperRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
@@ -32,7 +33,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                 const data = await navigasiApi.getPublik();
                 if (aktif) setConfig(data);
             } catch {
-                // Gunakan DEFAULT_NAVIGASI jika gagal memuat endpoint publik
+                // Fallback ke DEFAULT_NAVIGASI
             }
         })();
         return () => {
@@ -40,7 +41,15 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
         };
     }, []);
 
-    // Tutup panel submenu saat berpindah rute atau klik di luar area navbar
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 4);
+        };
+        handleScroll();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
     useEffect(() => {
         setOpenDropdownId(null);
         setMobileMenuOpen(false);
@@ -117,13 +126,37 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
 
     return (
         <div
-            className="min-h-screen flex flex-col text-[#222222]"
-            style={{ fontFamily: "'Geist', Arial, Helvetica, sans-serif" }}
+            className="min-h-screen flex flex-col text-[#222222] fh-inter-nav"
+            style={{ fontFamily: "Inter-Regular, sans-serif" }}
         >
+            <style>{`
+        @font-face {
+          font-display: swap;
+          font-family: Inter-Regular;
+          font-style: normal;
+          font-weight: 400;
+          src: url(/_nuxt/Inter-Regular.DYjygwQm.ttf) format("truetype");
+        }
+        .fh-inter-nav,
+        .fh-inter-nav * {
+          font-family: Inter-Regular, sans-serif;
+          font-style: normal;
+          font-weight: 400;
+        }
+      `}</style>
+
             {config.navbar_aktif && (
-                <div ref={navWrapperRef} className="relative z-40 w-full">
-                    {/* Top Bar: Sosial Media (Kiri) & Bendera Bahasa (Kanan) */}
-                    <div style={{ backgroundColor: "#800000" }}>
+                <div ref={navWrapperRef} className="sticky top-0 z-40 w-full">
+                    {/* Blok Navbar Utama Merah dengan Garis Kuning Menempel di Bawahnya */}
+                    <div
+                        style={{
+                            backgroundColor: "#800000",
+                            borderBottomWidth: "4px",
+                            borderBottomStyle: "solid",
+                            borderBottomColor: "#facc15",
+                        }}
+                    >
+                        {/* Top Bar: Sosial Media & Bendera Bahasa */}
                         <div className="container mx-auto px-4 lg:px-6 py-1.5 flex items-center justify-between">
                             <div className="flex items-center gap-2.5 text-white">
                                 <a
@@ -233,14 +266,9 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                 </button>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Main Bar: Logo + Nama Prodi & Menu Utama */}
-                    <header
-                        className="border-b-4 border-amber-400 transition-colors duration-300"
-                        style={{ backgroundColor: "#800000" }}
-                    >
-                        <div className="container mx-auto px-4 lg:px-6 flex items-center justify-between">
+                        {/* Main Bar: Logo + Nama Prodi & Menu Utama */}
+                        <header className="container mx-auto px-4 lg:px-6 flex items-center justify-between">
                             <div className="py-3.5 flex items-center gap-3">
                                 <button
                                     type="button"
@@ -257,7 +285,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                         alt={config.brand_judul || "Logo Ilmu Hukum"}
                                         className="h-12 w-12 rounded-full object-cover shrink-0"
                                     />
-                                    <span className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                                    <span className="text-xl sm:text-2xl text-white tracking-tight">
                                         {config.brand_judul || "Ilmu Hukum"}
                                     </span>
                                 </Link>
@@ -280,16 +308,12 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleToggleDesktopDropdown(item)}
-                                                        className={`relative px-3 py-2 flex items-center gap-1.5 text-xs lg:text-sm font-semibold uppercase tracking-wide text-white cursor-pointer transition-colors ${isOpen ? "text-amber-300" : "hover:text-amber-200"
+                                                        className={`px-3 py-2 flex items-center gap-1.5 text-xs lg:text-sm uppercase tracking-wide text-white cursor-pointer transition-colors ${isOpen ? "text-amber-300" : "hover:text-amber-200"
                                                             }`}
                                                     >
                                                         <span>{item.label}</span>
                                                         <ChevronDown
                                                             className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
-                                                                }`}
-                                                        />
-                                                        <span
-                                                            className={`absolute bottom-0 left-3 right-3 h-[2px] bg-amber-400 transition-transform duration-300 origin-left ${isOpen ? "scale-x-100" : "scale-x-0"
                                                                 }`}
                                                         />
                                                     </button>
@@ -301,7 +325,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                             <li key={item.id} className="flex items-center">
                                                 {renderTargetLink(
                                                     item,
-                                                    `relative px-3 py-2 text-xs lg:text-sm font-semibold uppercase tracking-wide text-white transition-colors ${isActive ? "text-amber-300" : "hover:text-amber-200"
+                                                    `px-3 py-2 text-xs lg:text-sm uppercase tracking-wide text-white transition-colors ${isActive ? "text-amber-300" : "hover:text-amber-200"
                                                     }`
                                                 )}
                                             </li>
@@ -309,34 +333,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                     })}
                                 </ul>
                             </nav>
-                        </div>
-
-                        {/* Panel Submenu Full-Width Putih Saat Menu Utama Diklik */}
-                        {activeDropdownMenu && (
-                            <div className="hidden md:block w-full bg-white border-t border-slate-200 shadow-md">
-                                <div className="container mx-auto px-4 lg:px-6 py-5">
-                                    <ul className="space-y-1">
-                                        {(activeDropdownMenu.children || [])
-                                            .filter((sub) => sub.aktif)
-                                            .map((sub: SubMenuPublik) => {
-                                                const isSubActive = pathname === sub.url;
-                                                return (
-                                                    <li key={sub.id}>
-                                                        {renderTargetLink(
-                                                            sub,
-                                                            `block w-full px-6 py-2.5 text-xs lg:text-sm font-bold uppercase tracking-wide transition-colors ${isSubActive
-                                                                ? "bg-amber-400/25 text-[#800000]"
-                                                                : "text-[#222222] hover:bg-amber-400 hover:text-[#222222]"
-                                                            }`,
-                                                            () => setOpenDropdownId(null)
-                                                        )}
-                                                    </li>
-                                                );
-                                            })}
-                                    </ul>
-                                </div>
-                            </div>
-                        )}
+                        </header>
 
                         {/* Menu Navigasi Mobile */}
                         {mobileMenuOpen && (
@@ -354,7 +351,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                     onClick={() =>
                                                         setOpenMobileSubId((prev) => (prev === item.id ? null : item.id))
                                                     }
-                                                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-white/10"
+                                                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs uppercase tracking-wide text-white hover:bg-white/10"
                                                 >
                                                     <span>{item.label}</span>
                                                     <ChevronDown
@@ -367,7 +364,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                         {activeChildren.map((sub) =>
                                                             renderTargetLink(
                                                                 sub,
-                                                                `block rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wide ${pathname === sub.url
+                                                                `block rounded-lg px-3 py-2 text-xs uppercase tracking-wide ${pathname === sub.url
                                                                     ? "bg-amber-400 text-[#222222]"
                                                                     : "text-white/90 hover:bg-white/10"
                                                                 }`,
@@ -382,7 +379,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
 
                                     return renderTargetLink(
                                         item,
-                                        `block rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wide ${pathname === item.url
+                                        `block rounded-lg px-3 py-2 text-xs uppercase tracking-wide ${pathname === item.url
                                             ? "bg-amber-400 text-[#222222]"
                                             : "text-white/90 hover:bg-white/10"
                                         }`,
@@ -391,7 +388,41 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                 })}
                             </div>
                         )}
-                    </header>
+                    </div>
+
+                    {/* Panel Submenu Terpisah di Bawah Garis Kuning */}
+                    {activeDropdownMenu && (
+                        <div
+                            className={`hidden md:block absolute left-0 right-0 top-full w-full shadow-lg transition-colors duration-200 ${isScrolled
+                                    ? "bg-white text-[#222222]"
+                                    : "bg-slate-500/45 text-white backdrop-blur-md"
+                                }`}
+                        >
+                            <div className="container mx-auto px-4 lg:px-6 py-6">
+                                <ul className="space-y-1">
+                                    {(activeDropdownMenu.children || [])
+                                        .filter((sub) => sub.aktif)
+                                        .map((sub: SubMenuPublik) => {
+                                            const isSubActive = pathname === sub.url;
+                                            return (
+                                                <li key={sub.id}>
+                                                    {renderTargetLink(
+                                                        sub,
+                                                        `block w-full px-6 py-2.5 text-xs lg:text-sm uppercase tracking-wide transition-colors ${isSubActive
+                                                            ? "bg-amber-400/80 text-[#222222]"
+                                                            : isScrolled
+                                                                ? "text-[#222222] hover:bg-amber-400 hover:text-[#222222]"
+                                                                : "text-white hover:bg-amber-400/80 hover:text-[#222222]"
+                                                        }`,
+                                                        () => setOpenDropdownId(null)
+                                                    )}
+                                                </li>
+                                            );
+                                        })}
+                                </ul>
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
 
@@ -401,7 +432,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                 <footer className="border-t border-[#e8d5d5] bg-[#4a0000] text-white">
                     <div className="container mx-auto flex flex-col justify-between gap-4 px-4 py-7 sm:flex-row sm:items-center lg:px-6">
                         <div className="max-w-xl space-y-1">
-                            <div className="text-sm font-bold">{config.brand_judul}</div>
+                            <div className="text-sm">{config.brand_judul}</div>
                             {config.footer_deskripsi && (
                                 <p className="text-xs leading-relaxed text-white/80">
                                     {config.footer_deskripsi}

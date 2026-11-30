@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AutentikasiController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\DosenController;
 use App\Http\Controllers\Api\KurikulumController;
+use App\Http\Controllers\Api\PengaturanNavigasiController;
 
 Route::prefix('v1')->group(function () {
     Route::post('/masuk', [AutentikasiController::class, 'masuk']);
@@ -41,5 +42,5 @@ Route::get('/publik/navigasi', [PengaturanNavigasiController::class, 'publik']);
 
         // Navigasi
         Route::get('/navigasi-publik', [PengaturanNavigasiController::class, 'show']);
-    Route::put('/navigasi-publik', [PengaturanNavigasiController::class, 'update']);
+        Route::put('/navigasi-publik', [PengaturanNavigasiController::class, 'update']);
 });

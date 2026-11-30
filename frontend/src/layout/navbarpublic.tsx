@@ -123,7 +123,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
 
     const resolveUrl = (rawUrl: string, tipeLink?: "internal" | "external") => {
         const trimmed = rawUrl.trim();
-        if (!trimmed) return "/";
+        if (!trimmed) return "https://hukum.unpam.ac.id/";
         if (tipeLink === "internal" || trimmed.startsWith("/")) {
             return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
         }
@@ -325,7 +325,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                     {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                                 </button>
 
-                                <Link to="/" className="flex items-center gap-3 shrink-0">
+                                <Link to="https://hukum.unpam.ac.id/" className="flex items-center gap-3 shrink-0">
                                     <img
                                         src={DEFAULT_LOGO_UNPAM}
                                         alt={config.brand_judul || "Ilmu Hukum"}

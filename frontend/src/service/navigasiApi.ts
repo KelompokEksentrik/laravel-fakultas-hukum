@@ -43,7 +43,7 @@ export const DEFAULT_NAVIGASI: PengaturanNavigasiData = {
             label: "BERANDA",
             memiliki_submenu: false,
             tipe_link: "internal",
-            url: "",
+            url: "https://hukum.unpam.ac.id/",
             aktif: true,
             buka_tab_baru: false,
             dibuat_oleh: "admin",

@@ -4,7 +4,7 @@ import {
     type KurikulumCpl,
     type KurikulumProfil,
 } from "../../service/kurikulumApi";
-
+import NavbarPublic from '../../layout/navbarpublic'
 interface ConnectorLine {
     id: string;
     x1: number;
@@ -368,6 +368,7 @@ export default function PetaKurikulumPage() {
     const totalSksKurikulum = 148;
 
     return (
+        <NavbarPublic>
         <div
             className="min-h-screen w-full px-3.5 pt-7 pb-14 text-[#222222]"
             style={{
@@ -805,6 +806,6 @@ export default function PetaKurikulumPage() {
                     </ul>
                 </footer>
             </div>
-        </div>
+        </div></NavbarPublic>
     );
 }

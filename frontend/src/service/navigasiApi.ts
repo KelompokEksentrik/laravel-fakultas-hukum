@@ -35,7 +35,7 @@ export interface PengaturanNavigasiData {
 export const DEFAULT_NAVIGASI: PengaturanNavigasiData = {
     navbar_aktif: true,
     footer_aktif: true,
-    brand_judul: "Fakultas Hukum UNPAM",
+    brand_judul: "Ilmu Hukum",
     brand_subjudul: "Universitas Pamulang",
     menu_items: [
         {
@@ -43,7 +43,7 @@ export const DEFAULT_NAVIGASI: PengaturanNavigasiData = {
             label: "BERANDA",
             memiliki_submenu: false,
             tipe_link: "internal",
-            url: "/",
+            url: "",
             aktif: true,
             buka_tab_baru: false,
             dibuat_oleh: "admin",
@@ -79,6 +79,30 @@ export const DEFAULT_NAVIGASI: PengaturanNavigasiData = {
         "Program Studi S-1 Ilmu Hukum — Pengembangan kurikulum berbasis Outcome-Based Education (OBE).",
     footer_hak_cipta: "© 2026 Fakultas Hukum Universitas Pamulang",
 };
+const NAVIGASI_CACHE_KEY = "fh_unpam_navigasi_cache_v1";
+
+export function getCachedNavigasi(): PengaturanNavigasiData | null {
+    try {
+        const raw = sessionStorage.getItem(NAVIGASI_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return {
+            ...DEFAULT_NAVIGASI,
+            ...parsed,
+            menu_items: normalizeMenuItems(parsed.menu_items ?? []),
+        };
+    } catch {
+        return null;
+    }
+}
+
+export function setCachedNavigasi(data: PengaturanNavigasiData): void {
+    try {
+        sessionStorage.setItem(NAVIGASI_CACHE_KEY, JSON.stringify(data));
+    } catch {
+        // Abaikan jika sessionStorage tidak tersedia
+    }
+}
 
 const API_BASE =
     import.meta.env.VITE_API_URL?.replace(/\/$/, "") ||
@@ -149,11 +173,13 @@ export const navigasiApi = {
         if (!res.ok) throw new Error("Gagal memuat navigasi publik.");
         const json = await res.json();
         const data = json.data || {};
-        return {
+        const normalized: PengaturanNavigasiData = {
             ...DEFAULT_NAVIGASI,
             ...data,
             menu_items: normalizeMenuItems(data.menu_items ?? DEFAULT_NAVIGASI.menu_items),
         };
+        setCachedNavigasi(normalized);
+        return normalized;
     },
 
     async getAdmin(): Promise<PengaturanNavigasiData> {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, } from "react";
 import {
   Move,
   Plus,
@@ -23,7 +23,6 @@ type ModalMode =
   | { kind: "edit-menu"; menu: ItemMenuPublik }
   | { kind: "create-submenu"; parentMenu: ItemMenuPublik }
   | { kind: "edit-submenu"; parentMenu: ItemMenuPublik; sub: SubMenuPublik };
-
 function formatWaktuSekarang(): string {
   const now = new Date();
   const bulan = [

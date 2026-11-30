@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ChevronDown, Menu, X } from "lucide-react";
 import {
     DEFAULT_NAVIGASI,
+    getCachedNavigasi,
     navigasiApi,
     type ItemMenuPublik,
     type PengaturanNavigasiData,
@@ -17,6 +18,8 @@ const DEFAULT_LOGO_UNPAM =
     "https://satu.unpam.ac.id/assets/unpam-logo-BVyurWhA.png";
 
 export default function NavbarPublic({ children }: NavbarPublicProps) {
+    const cached = getCachedNavigasi();
+    const [loadingNavigasi, setLoadingNavigasi] = useState<boolean>(!cached);
     const { pathname } = useLocation();
     const [config, setConfig] = useState<PengaturanNavigasiData>(DEFAULT_NAVIGASI);
     const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -31,9 +34,15 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
         (async () => {
             try {
                 const data = await navigasiApi.getPublik();
-                if (aktif) setConfig(data);
+                if (aktif) {
+                    setConfig(data);
+                }
             } catch {
-                // Fallback ke DEFAULT_NAVIGASI
+                // Jika gagal total, tetap gunakan config yang ada
+            } finally {
+                if (aktif) {
+                    setLoadingNavigasi(false);
+                }
             }
         })();
         return () => {
@@ -67,6 +76,21 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
         document.addEventListener("mousedown", handleOutsideClick);
         return () => document.removeEventListener("mousedown", handleOutsideClick);
     }, []);
+
+    if (loadingNavigasi) {
+        return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
+                <div className="relative flex items-center justify-center w-24 h-24">
+                    <div className="absolute inset-0 rounded-full border-4 border-slate-200 border-t-blue-600 animate-spin" />
+                    <img
+                        src={DEFAULT_LOGO_UNPAM}
+                        alt="Memuat Universitas Pamulang"
+                        className="h-14 w-14 rounded-full object-contain"
+                    />
+                </div>
+            </div>
+        );
+    }
 
     const visibleMenus = config.menu_items.filter((m) => m.aktif);
 
@@ -320,8 +344,8 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                         />
                                                         <span
                                                             className={`absolute bottom-0 left-2 right-2 h-[2px] bg-[#facc15] transition-transform duration-200 origin-left ${isOpen
-                                                                    ? "scale-x-100"
-                                                                    : "scale-x-0 group-hover:scale-x-100"
+                                                                ? "scale-x-100"
+                                                                : "scale-x-0 group-hover:scale-x-100"
                                                                 }`}
                                                         />
                                                     </button>

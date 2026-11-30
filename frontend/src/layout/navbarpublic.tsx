@@ -95,23 +95,33 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
             tipe_link?: "internal" | "external";
         },
         className: string,
-        onClick?: () => void
+        onClick?: () => void,
+        showHoverBar = false
     ) => {
         const targetUrl = resolveUrl(item.url, item.tipe_link);
         const isExternal =
             item.tipe_link === "external" || /^https?:\/\//i.test(targetUrl);
 
+        const content = (
+            <>
+                <span>{item.label}</span>
+                {showHoverBar && (
+                    <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#facc15] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
+                )}
+            </>
+        );
+
         if (isExternal) {
             return (
                 <a key={item.id} href={targetUrl} onClick={onClick} className={className}>
-                    {item.label}
+                    {content}
                 </a>
             );
         }
 
         return (
             <Link key={item.id} to={targetUrl} onClick={onClick} className={className}>
-                {item.label}
+                {content}
             </Link>
         );
     };
@@ -127,21 +137,13 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
     return (
         <div
             className="min-h-screen flex flex-col text-[#222222] fh-inter-nav"
-            style={{ fontFamily: "Inter-Regular, sans-serif" }}
+            style={{ fontFamily: "'Inter', sans-serif" }}
         >
             <style>{`
-        @font-face {
-          font-display: swap;
-          font-family: Inter-Regular;
-          font-style: normal;
-          font-weight: 400;
-          src: url(/_nuxt/Inter-Regular.DYjygwQm.ttf) format("truetype");
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         .fh-inter-nav,
         .fh-inter-nav * {
-          font-family: Inter-Regular, sans-serif;
-          font-style: normal;
-          font-weight: 400;
+          font-family: 'Inter', sans-serif;
         }
       `}</style>
 
@@ -285,7 +287,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                         alt={config.brand_judul || "Logo Ilmu Hukum"}
                                         className="h-12 w-12 rounded-full object-cover shrink-0"
                                     />
-                                    <span className="text-xl sm:text-2xl text-white tracking-tight">
+                                    <span className="text-xl sm:text-2xl font-medium text-white tracking-tight">
                                         {config.brand_judul || "Ilmu Hukum"}
                                     </span>
                                 </Link>
@@ -308,12 +310,18 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleToggleDesktopDropdown(item)}
-                                                        className={`px-3 py-2 flex items-center gap-1.5 text-xs lg:text-sm uppercase tracking-wide text-white cursor-pointer transition-colors ${isOpen ? "text-amber-300" : "hover:text-amber-200"
+                                                        className={`group relative px-3 py-2 flex items-center gap-1.5 text-xs lg:text-sm font-medium uppercase tracking-wide text-white cursor-pointer transition-colors ${isOpen ? "text-amber-300" : "hover:text-amber-200"
                                                             }`}
                                                     >
                                                         <span>{item.label}</span>
                                                         <ChevronDown
                                                             className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+                                                                }`}
+                                                        />
+                                                        <span
+                                                            className={`absolute bottom-0 left-3 right-3 h-[2px] bg-[#facc15] transition-transform duration-200 origin-left ${isOpen
+                                                                    ? "scale-x-100"
+                                                                    : "scale-x-0 group-hover:scale-x-100"
                                                                 }`}
                                                         />
                                                     </button>
@@ -325,8 +333,10 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                             <li key={item.id} className="flex items-center">
                                                 {renderTargetLink(
                                                     item,
-                                                    `px-3 py-2 text-xs lg:text-sm uppercase tracking-wide text-white transition-colors ${isActive ? "text-amber-300" : "hover:text-amber-200"
-                                                    }`
+                                                    `group relative px-3 py-2 text-xs lg:text-sm font-medium uppercase tracking-wide text-white transition-colors ${isActive ? "text-amber-300" : "hover:text-amber-200"
+                                                    }`,
+                                                    undefined,
+                                                    true
                                                 )}
                                             </li>
                                         );
@@ -351,7 +361,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                     onClick={() =>
                                                         setOpenMobileSubId((prev) => (prev === item.id ? null : item.id))
                                                     }
-                                                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs uppercase tracking-wide text-white hover:bg-white/10"
+                                                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium uppercase tracking-wide text-white hover:bg-white/10"
                                                 >
                                                     <span>{item.label}</span>
                                                     <ChevronDown
@@ -364,7 +374,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                         {activeChildren.map((sub) =>
                                                             renderTargetLink(
                                                                 sub,
-                                                                `block rounded-lg px-3 py-2 text-xs uppercase tracking-wide ${pathname === sub.url
+                                                                `block rounded-lg px-3 py-2 text-xs font-medium uppercase tracking-wide ${pathname === sub.url
                                                                     ? "bg-amber-400 text-[#222222]"
                                                                     : "text-white/90 hover:bg-white/10"
                                                                 }`,
@@ -379,7 +389,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
 
                                     return renderTargetLink(
                                         item,
-                                        `block rounded-lg px-3 py-2 text-xs uppercase tracking-wide ${pathname === item.url
+                                        `block rounded-lg px-3 py-2 text-xs font-medium uppercase tracking-wide ${pathname === item.url
                                             ? "bg-amber-400 text-[#222222]"
                                             : "text-white/90 hover:bg-white/10"
                                         }`,
@@ -408,7 +418,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                 <li key={sub.id}>
                                                     {renderTargetLink(
                                                         sub,
-                                                        `block w-full px-6 py-2.5 text-xs lg:text-sm uppercase tracking-wide transition-colors ${isSubActive
+                                                        `block w-full px-6 py-2.5 text-xs lg:text-sm font-semibold uppercase tracking-wide transition-colors ${isSubActive
                                                             ? "bg-amber-400/80 text-[#222222]"
                                                             : isScrolled
                                                                 ? "text-[#222222] hover:bg-amber-400 hover:text-[#222222]"
@@ -432,7 +442,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                 <footer className="border-t border-[#e8d5d5] bg-[#4a0000] text-white">
                     <div className="container mx-auto flex flex-col justify-between gap-4 px-4 py-7 sm:flex-row sm:items-center lg:px-6">
                         <div className="max-w-xl space-y-1">
-                            <div className="text-sm">{config.brand_judul}</div>
+                            <div className="text-sm font-semibold">{config.brand_judul}</div>
                             {config.footer_deskripsi && (
                                 <p className="text-xs leading-relaxed text-white/80">
                                     {config.footer_deskripsi}

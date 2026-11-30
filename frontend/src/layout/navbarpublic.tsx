@@ -66,8 +66,6 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                 <a
                     key={item.id}
                     href={targetUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     onClick={onClick}
                     className={className}
                 >
@@ -94,8 +92,8 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                     <button
                         type="button"
                         className={`inline-flex items-center gap-1 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${isChildActive
-                                ? "bg-white text-[#800000]"
-                                : "text-white/90 hover:bg-white/15 hover:text-white"
+                            ? "bg-white text-[#800000]"
+                            : "text-white/90 hover:bg-white/15 hover:text-white"
                             }`}
                     >
                         <span>{item.label}</span>

@@ -153,7 +153,7 @@ export default function NavigasiPublikAdmin() {
         tipe_link: fTipeLink,
         url: cleanedUrl,
         aktif: fAktif,
-        buka_tab_baru: fTipeLink === "external",
+        buka_tab_baru: false,
         dibuat_oleh: pembuat,
         dibuat_pada: waktu,
         children: [],
@@ -319,8 +319,8 @@ export default function NavigasiPublikAdmin() {
           {pesan && (
             <div
               className={`rounded-lg border px-4 py-3 text-sm font-medium ${pesan.type === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-red-200 bg-red-50 text-red-800"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-red-200 bg-red-50 text-red-800"
                 }`}
             >
               {pesan.text}
@@ -485,8 +485,8 @@ export default function NavigasiPublikAdmin() {
                             <td className="px-4 py-3.5">
                               <span
                                 className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${menu.aktif
-                                    ? "bg-emerald-50 text-emerald-700"
-                                    : "bg-slate-100 text-slate-500"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-slate-100 text-slate-500"
                                   }`}
                               >
                                 {menu.aktif ? "Aktif" : "Nonaktif"}
@@ -560,8 +560,8 @@ export default function NavigasiPublikAdmin() {
                               <td className="px-4 py-3">
                                 <span
                                   className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${sub.aktif
-                                      ? "bg-emerald-50 text-emerald-700"
-                                      : "bg-slate-100 text-slate-500"
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-slate-100 text-slate-500"
                                     }`}
                                 >
                                   {sub.aktif ? "Aktif" : "Nonaktif"}

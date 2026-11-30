@@ -270,8 +270,8 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                         </div>
 
                         {/* Main Bar: Logo + Nama Prodi & Menu Utama */}
-                        <header className="container mx-auto px-4 lg:px-6 flex items-center justify-between">
-                            <div className="py-3.5 flex items-center gap-3">
+                        <header className="container mx-auto px-4 lg:px-6 flex items-center justify-between gap-4">
+                            <div className="py-3 flex items-center gap-3 shrink-0">
                                 <button
                                     type="button"
                                     onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -281,21 +281,21 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                     {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                                 </button>
 
-                                <Link to="/" className="flex items-center gap-3">
+                                <Link to="/" className="flex items-center gap-3 shrink-0">
                                     <img
                                         src={DEFAULT_LOGO_UNPAM}
-                                        alt={config.brand_judul || "Logo Ilmu Hukum"}
+                                        alt={config.brand_judul || "Ilmu Hukum"}
                                         className="h-12 w-12 rounded-full object-cover shrink-0"
                                     />
-                                    <span className="text-xl sm:text-2xl font-medium text-white tracking-tight">
+                                    <span className="text-lg lg:text-xl font-medium text-white tracking-tight whitespace-nowrap">
                                         {config.brand_judul || "Ilmu Hukum"}
                                     </span>
                                 </Link>
                             </div>
 
                             {/* Menu Navigasi Desktop */}
-                            <nav className="hidden md:flex items-center">
-                                <ul className="flex items-center gap-1 lg:gap-2">
+                            <nav className="hidden md:flex items-center min-w-0">
+                                <ul className="flex items-center gap-1 lg:gap-2 xl:gap-3">
                                     {visibleMenus.map((item) => {
                                         const activeChildren = (item.children || []).filter((c) => c.aktif);
                                         const hasSubmenu = item.memiliki_submenu && activeChildren.length > 0;
@@ -306,20 +306,20 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
 
                                         if (hasSubmenu) {
                                             return (
-                                                <li key={item.id} className="flex items-center">
+                                                <li key={item.id} className="flex items-center shrink-0">
                                                     <button
                                                         type="button"
                                                         onClick={() => handleToggleDesktopDropdown(item)}
-                                                        className={`group relative px-3 py-2 flex items-center gap-1.5 text-xs lg:text-sm font-medium uppercase tracking-wide text-white cursor-pointer transition-colors ${isOpen ? "text-amber-300" : "hover:text-amber-200"
+                                                        className={`group relative px-2 lg:px-2.5 py-2 flex items-center gap-1 text-[11px] lg:text-xs font-medium uppercase tracking-wide whitespace-nowrap text-white cursor-pointer transition-colors ${isOpen ? "text-amber-300" : "hover:text-amber-200"
                                                             }`}
                                                     >
                                                         <span>{item.label}</span>
                                                         <ChevronDown
-                                                            className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+                                                            className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
                                                                 }`}
                                                         />
                                                         <span
-                                                            className={`absolute bottom-0 left-3 right-3 h-[2px] bg-[#facc15] transition-transform duration-200 origin-left ${isOpen
+                                                            className={`absolute bottom-0 left-2 right-2 h-[2px] bg-[#facc15] transition-transform duration-200 origin-left ${isOpen
                                                                     ? "scale-x-100"
                                                                     : "scale-x-0 group-hover:scale-x-100"
                                                                 }`}
@@ -330,10 +330,10 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                         }
 
                                         return (
-                                            <li key={item.id} className="flex items-center">
+                                            <li key={item.id} className="flex items-center shrink-0">
                                                 {renderTargetLink(
                                                     item,
-                                                    `group relative px-3 py-2 text-xs lg:text-sm font-medium uppercase tracking-wide text-white transition-colors ${isActive ? "text-amber-300" : "hover:text-amber-200"
+                                                    `group relative px-2 lg:px-2.5 py-2 text-[11px] lg:text-xs font-medium uppercase tracking-wide whitespace-nowrap text-white transition-colors ${isActive ? "text-amber-300" : "hover:text-amber-200"
                                                     }`,
                                                     undefined,
                                                     true
@@ -404,8 +404,8 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                     {activeDropdownMenu && (
                         <div
                             className={`hidden md:block absolute left-0 right-0 top-full w-full shadow-lg transition-colors duration-200 ${isScrolled
-                                    ? "bg-white text-[#222222]"
-                                    : "bg-slate-500/45 text-white backdrop-blur-md"
+                                ? "bg-white text-[#222222]"
+                                : "bg-slate-500/45 text-white backdrop-blur-md"
                                 }`}
                         >
                             <div className="container mx-auto px-4 lg:px-6 py-6">

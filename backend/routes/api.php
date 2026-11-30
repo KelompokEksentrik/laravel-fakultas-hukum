@@ -10,7 +10,7 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/publik/dosen', [DosenController::class, 'publik']);
     Route::get('/publik/kurikulum-peta', [KurikulumController::class, 'publik']);
-
+Route::get('/publik/navigasi', [PengaturanNavigasiController::class, 'publik']);
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/profil', [AutentikasiController::class, 'profil']);
@@ -25,17 +25,21 @@ Route::prefix('v1')->group(function () {
         Route::post('/dosen-import', [DosenController::class, 'importCsv']);
     
 
-    //Kurikulum
-    Route::get('/kurikulum-peta', [KurikulumController::class, 'index']);
-    Route::post('/kurikulum-peta', [KurikulumController::class, 'storeProfil']);
-    Route::post('/kurikulum-peta/{id}', [KurikulumController::class, 'updateProfil']);
-    Route::delete('/kurikulum-peta/{id}', [KurikulumController::class, 'destroyProfil']);
-    Route::post('/kurikulum-peta/{id}/cpl', [KurikulumController::class, 'storeCpl']);
-    Route::post('/kurikulum-peta/{id}/cpl/{cplId}', [KurikulumController::class, 'updateCpl']);
-    Route::delete('/kurikulum-peta/{id}/cpl/{cplId}', [KurikulumController::class, 'destroyCpl']);
-    Route::post('/kurikulum-peta/{id}/mata-kuliah', [KurikulumController::class, 'storeMataKuliah']);
-    Route::post('/kurikulum-peta/{id}/mata-kuliah/{mkId}', [KurikulumController::class, 'updateMataKuliah']);
-    Route::delete('/kurikulum-peta/{id}/mata-kuliah/{mkId}', [KurikulumController::class, 'destroyMataKuliah']);
-    Route::post('/kurikulum-peta/seed-default', [KurikulumController::class, 'seedDefault']);
-    });
+        //Kurikulum
+        Route::get('/kurikulum-peta', [KurikulumController::class, 'index']);
+        Route::post('/kurikulum-peta', [KurikulumController::class, 'storeProfil']);
+        Route::post('/kurikulum-peta/{id}', [KurikulumController::class, 'updateProfil']);
+        Route::delete('/kurikulum-peta/{id}', [KurikulumController::class, 'destroyProfil']);
+        Route::post('/kurikulum-peta/{id}/cpl', [KurikulumController::class, 'storeCpl']);
+        Route::post('/kurikulum-peta/{id}/cpl/{cplId}', [KurikulumController::class, 'updateCpl']);
+        Route::delete('/kurikulum-peta/{id}/cpl/{cplId}', [KurikulumController::class, 'destroyCpl']);
+        Route::post('/kurikulum-peta/{id}/mata-kuliah', [KurikulumController::class, 'storeMataKuliah']);
+        Route::post('/kurikulum-peta/{id}/mata-kuliah/{mkId}', [KurikulumController::class, 'updateMataKuliah']);
+        Route::delete('/kurikulum-peta/{id}/mata-kuliah/{mkId}', [KurikulumController::class, 'destroyMataKuliah']);
+        Route::post('/kurikulum-peta/seed-default', [KurikulumController::class, 'seedDefault']);
+        });
+
+        // Navigasi
+        Route::get('/navigasi-publik', [PengaturanNavigasiController::class, 'show']);
+    Route::put('/navigasi-publik', [PengaturanNavigasiController::class, 'update']);
 });

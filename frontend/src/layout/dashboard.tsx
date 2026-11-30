@@ -5,6 +5,7 @@ import {
     Users,
     BookOpen,
     CalendarDays,
+    PanelTop,
     LogOut,
     Menu,
     X,
@@ -24,6 +25,7 @@ const menuNavigasi = [
     { label: 'Dosen', ke: '/dashboard/dosen', ikon: Users, akhir: false },
     { label: 'Kurikulum', ke: '/dashboard/kurikulum', ikon: BookOpen, akhir: false },
     { label: 'Kalender Akademik', ke: '/dashboard/kalender-akademik', ikon: CalendarDays, akhir: false },
+    { label: 'Navbar & Footer', ke: '/dashboard/navigasi', ikon: PanelTop, akhir: false },
 ];
 
 export default function TataLetakDashboard({

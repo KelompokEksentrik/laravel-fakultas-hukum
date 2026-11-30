@@ -14,7 +14,7 @@ interface NavbarPublicProps {
 }
 
 const DEFAULT_LOGO_UNPAM =
-    "https://cms.unpam.ac.id/storage/assets/pages/content/daSLOuCMvpk0UXKhRIypvoEpXEMaemtfLLKJUmhm.png";
+    "https://hukum.unpam.ac.id/_nuxt/logo-unpam-300x291.DBvGUDu1.png";
 
 export default function NavbarPublic({ children }: NavbarPublicProps) {
     const { pathname } = useLocation();

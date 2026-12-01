@@ -38,15 +38,51 @@ export default function LandingPage() {
     const [menuTerbuka, setMenuTerbuka] = useState(false);
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col selection:bg-[#800000] selection:text-white">
-            {/* Top Accent Bar */}
-            <div className="h-1 w-full bg-gradient-to-r from-[#5a0000] via-[#800000] to-[#a81c1c]" />
+        <div className="min-h-screen bg-[#FAF8F6] text-slate-800 flex flex-col selection:bg-[#800000] selection:text-amber-100">
+            {/* Animasi Masuk Berurutan & Gerak Terbatas */}
+            <style>{`
+                @keyframes fadeSlideUp {
+                    0% {
+                        opacity: 0;
+                        transform: translateY(18px);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+                @keyframes gentleFloat {
+                    0%, 100% {
+                        transform: translateY(0px);
+                    }
+                    50% {
+                        transform: translateY(-5px);
+                    }
+                }
+                .enter-stagger {
+                    opacity: 0;
+                    animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                }
+                .gentle-float {
+                    animation: gentleFloat 4.5s ease-in-out infinite;
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .enter-stagger, .gentle-float {
+                        opacity: 1 !important;
+                        transform: none !important;
+                        animation: none !important;
+                    }
+                }
+            `}</style>
+
+            {/* Top Accent Strip (Maroon + Gold) */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#520000] via-[#800000] to-amber-500" />
 
             {/* Headbar */}
-            <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+            <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/90 shadow-xs">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-4">
                     <Link to="/" className="flex items-center gap-3 shrink-0 group">
-                        <div className="p-1.5 rounded-xl bg-[#800000]/5 border border-[#800000]/15 group-hover:bg-[#800000]/10 transition">
+                        <div className="p-1.5 rounded-xl bg-amber-50 border border-amber-300/60 group-hover:border-[#800000]/40 transition">
                             <img
                                 src="/unpam-logo.png"
                                 alt="Logo Fakultas Hukum"
@@ -57,35 +93,35 @@ export default function LandingPage() {
                             <div className="font-bold text-slate-900 text-sm sm:text-base tracking-tight group-hover:text-[#800000] transition">
                                 Fakultas Hukum
                             </div>
-                            <div className="text-[11px] font-medium text-[#800000]/80 hidden sm:block">
+                            <div className="text-[11px] font-medium text-amber-700 hidden sm:block">
                                 Portal Informasi Publik
                             </div>
                         </div>
                     </Link>
 
                     {/* Navigasi Desktop */}
-                    <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                    <nav className="hidden md:flex items-center gap-1.5 bg-stone-100/80 p-1 rounded-full border border-stone-200/70 text-sm font-medium text-slate-600">
                         <a
                             href="#beranda"
-                            className="relative py-1 hover:text-[#800000] transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#800000] after:transition-all"
+                            className="px-4 py-1.5 rounded-full hover:bg-white hover:text-[#800000] hover:shadow-2xs transition"
                         >
                             Beranda
                         </a>
                         <a
                             href="#informasi"
-                            className="relative py-1 hover:text-[#800000] transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#800000] after:transition-all"
+                            className="px-4 py-1.5 rounded-full hover:bg-white hover:text-[#800000] hover:shadow-2xs transition"
                         >
                             Informasi
                         </a>
                         <a
                             href="#pengumuman"
-                            className="relative py-1 hover:text-[#800000] transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#800000] after:transition-all"
+                            className="px-4 py-1.5 rounded-full hover:bg-white hover:text-[#800000] hover:shadow-2xs transition"
                         >
                             Pengumuman
                         </a>
                         <a
                             href="#kontak"
-                            className="relative py-1 hover:text-[#800000] transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#800000] after:transition-all"
+                            className="px-4 py-1.5 rounded-full hover:bg-white hover:text-[#800000] hover:shadow-2xs transition"
                         >
                             Kontak
                         </a>
@@ -95,11 +131,11 @@ export default function LandingPage() {
                     <div className="flex items-center gap-2.5">
                         <Link
                             to="/masuk"
-                            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-lg bg-[#800000] text-white text-sm font-semibold hover:bg-[#660000] active:bg-[#4d0000] transition shadow-sm shadow-[#800000]/20"
+                            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl bg-[#800000] text-white text-sm font-semibold hover:bg-[#660000] active:bg-[#4b0000] transition shadow-sm shadow-[#800000]/25 border border-amber-400/25"
                         >
                             <span>Login</span>
                             <svg
-                                className="w-4 h-4"
+                                className="w-4 h-4 text-amber-300"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -116,7 +152,7 @@ export default function LandingPage() {
                         <button
                             type="button"
                             onClick={() => setMenuTerbuka((prev) => !prev)}
-                            className="md:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-[#800000]/5 hover:text-[#800000] hover:border-[#800000]/30 transition"
+                            className="md:hidden p-2 rounded-xl border border-stone-200 text-slate-700 hover:bg-amber-50 hover:text-[#800000] hover:border-amber-300 transition"
                             aria-label="Buka menu navigasi"
                         >
                             {menuTerbuka ? "✕" : "☰"}
@@ -126,32 +162,32 @@ export default function LandingPage() {
 
                 {/* Menu Mobile */}
                 {menuTerbuka && (
-                    <div className="md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 text-sm font-medium text-slate-700 shadow-lg">
+                    <div className="md:hidden bg-white border-t border-stone-100 px-4 py-3 space-y-1 text-sm font-medium text-slate-700 shadow-lg">
                         <a
                             href="#beranda"
                             onClick={() => setMenuTerbuka(false)}
-                            className="block px-3 py-2 rounded-lg hover:bg-[#800000]/5 hover:text-[#800000] transition"
+                            className="block px-3 py-2 rounded-lg hover:bg-amber-50/80 hover:text-[#800000] transition"
                         >
                             Beranda
                         </a>
                         <a
                             href="#informasi"
                             onClick={() => setMenuTerbuka(false)}
-                            className="block px-3 py-2 rounded-lg hover:bg-[#800000]/5 hover:text-[#800000] transition"
+                            className="block px-3 py-2 rounded-lg hover:bg-amber-50/80 hover:text-[#800000] transition"
                         >
                             Informasi
                         </a>
                         <a
                             href="#pengumuman"
                             onClick={() => setMenuTerbuka(false)}
-                            className="block px-3 py-2 rounded-lg hover:bg-[#800000]/5 hover:text-[#800000] transition"
+                            className="block px-3 py-2 rounded-lg hover:bg-amber-50/80 hover:text-[#800000] transition"
                         >
                             Pengumuman
                         </a>
                         <a
                             href="#kontak"
                             onClick={() => setMenuTerbuka(false)}
-                            className="block px-3 py-2 rounded-lg hover:bg-[#800000]/5 hover:text-[#800000] transition"
+                            className="block px-3 py-2 rounded-lg hover:bg-amber-50/80 hover:text-[#800000] transition"
                         >
                             Kontak
                         </a>
@@ -161,41 +197,60 @@ export default function LandingPage() {
 
             {/* Konten Utama */}
             <main className="flex-1">
-                {/* Hero Banner */}
+                {/* Hero Banner Asimetris */}
                 <section
                     id="beranda"
-                    className="relative overflow-hidden bg-gradient-to-br from-[#520000] via-[#800000] to-[#3d0000] text-white"
+                    className="relative overflow-hidden bg-gradient-to-br from-[#4a0000] via-[#800000] to-[#360000] text-white"
                 >
-                    {/* Dekorasi Latar Halus */}
+                    {/* Aksen Cahaya Emas & Pola Halus */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-amber-400/15 blur-3xl"
+                    />
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 opacity-10"
                         style={{
                             backgroundImage:
-                                "radial-gradient(circle at 20% 20%, #ffffff 1px, transparent 1px)",
-                            backgroundSize: "28px 28px",
+                                "radial-gradient(circle at 24px 24px, #fde68a 1px, transparent 0)",
+                            backgroundSize: "32px 32px",
                         }}
                     />
 
-                    <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-20 md:pt-20 md:pb-24 grid md:grid-cols-12 gap-10 items-center">
+                    <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-24 md:pt-20 md:pb-28 grid md:grid-cols-12 gap-10 items-center">
                         <div className="md:col-span-7 space-y-5">
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-amber-100 border border-white/20 backdrop-blur-xs">
-                                <span className="h-2 w-2 rounded-full bg-amber-300 animate-pulse" />
+                            <div
+                                className="enter-stagger inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-400/15 text-amber-200 border border-amber-300/35 backdrop-blur-xs"
+                                style={{ animationDelay: "60ms" }}
+                            >
+                                <span className="relative flex h-2.5 w-2.5">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75" />
+                                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
+                                </span>
                                 Sistem Informasi & Layanan Fakultas Hukum
                             </div>
 
-                            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.15]">
+                            <h1
+                                className="enter-stagger text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.14] border-l-4 border-amber-400 pl-4 sm:pl-5"
+                                style={{ animationDelay: "150ms" }}
+                            >
                                 Pusat Informasi Akademik & Profil Fakultas Hukum
                             </h1>
 
-                            <p className="text-red-100/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+                            <p
+                                className="enter-stagger text-red-100/90 text-base sm:text-lg leading-relaxed max-w-2xl"
+                                style={{ animationDelay: "240ms" }}
+                            >
                                 Halaman informasi resmi yang menyajikan profil fakultas, layanan akademik, agenda kegiatan, serta pengumuman penting bagi mahasiswa, dosen, dan pengunjung.
                             </p>
 
-                            <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                            <div
+                                className="enter-stagger pt-2 flex flex-wrap items-center gap-3.5"
+                                style={{ animationDelay: "330ms" }}
+                            >
                                 <a
                                     href="#informasi"
-                                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#800000] text-sm font-bold hover:bg-red-50 transition shadow-md"
+                                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-400 text-[#420000] text-sm font-bold hover:bg-amber-300 transition shadow-md shadow-black/20"
                                 >
                                     <span>Jelajahi Informasi</span>
                                     <svg
@@ -203,7 +258,7 @@ export default function LandingPage() {
                                         fill="none"
                                         viewBox="0 0 24 24"
                                         stroke="currentColor"
-                                        strokeWidth={2}
+                                        strokeWidth={2.2}
                                     >
                                         <path
                                             strokeLinecap="round"
@@ -215,7 +270,7 @@ export default function LandingPage() {
 
                                 <Link
                                     to="/masuk"
-                                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/35 bg-white/10 text-white text-sm font-semibold hover:bg-white/20 backdrop-blur-xs transition"
+                                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-amber-200/40 bg-white/10 text-white text-sm font-semibold hover:bg-white/20 backdrop-blur-xs transition"
                                 >
                                     Masuk ke Akun
                                 </Link>
@@ -223,11 +278,15 @@ export default function LandingPage() {
                         </div>
 
                         {/* Kartu Ringkasan Cepat */}
-                        <div id="pengumuman" className="md:col-span-5">
-                            <div className="rounded-2xl bg-white text-slate-800 border border-white/20 p-6 shadow-xl">
-                                <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
-                                    <div className="flex items-center gap-2">
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#800000]/10 text-[#800000]">
+                        <div
+                            id="pengumuman"
+                            className="md:col-span-5 enter-stagger"
+                            style={{ animationDelay: "280ms" }}
+                        >
+                            <div className="rounded-2xl bg-white text-slate-800 border border-amber-300/50 p-6 shadow-2xl">
+                                <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-stone-100">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#800000] text-amber-300 shadow-xs">
                                             <svg
                                                 className="w-4 h-4"
                                                 fill="none"
@@ -246,7 +305,8 @@ export default function LandingPage() {
                                             Informasi & Pengumuman
                                         </h2>
                                     </div>
-                                    <span className="text-xs font-semibold text-[#800000] bg-[#800000]/10 px-2.5 py-0.5 rounded-full">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-300/70 px-2.5 py-0.5 rounded-full">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-amber-600 animate-pulse" />
                                         Terkini
                                     </span>
                                 </div>
@@ -255,9 +315,9 @@ export default function LandingPage() {
                                     {PENGUMUMAN_RINGKAS.map((item, index) => (
                                         <li
                                             key={index}
-                                            className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/70 hover:border-[#800000]/30 transition leading-relaxed"
+                                            className="flex items-start gap-3 p-3.5 rounded-xl bg-[#FAF8F6] border border-stone-200/80 hover:border-amber-400/70 hover:bg-amber-50/35 transition leading-relaxed"
                                         >
-                                            <span className="mt-1.5 h-2 w-2 rounded-full bg-[#800000] shrink-0" />
+                                            <span className="mt-1.5 h-2 w-2 rounded-full bg-[#800000] ring-2 ring-amber-400/60 shrink-0" />
                                             <span>{item}</span>
                                         </li>
                                     ))}
@@ -268,14 +328,17 @@ export default function LandingPage() {
                 </section>
 
                 {/* Baris Ringkasan Singkat */}
-                <section className="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
+                <section className="max-w-6xl mx-auto px-4 sm:px-6 -mt-10 relative z-10">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-[#800000] p-5 shadow-sm hover:shadow-md transition">
+                        <div
+                            className="enter-stagger bg-white rounded-2xl border border-stone-200/90 border-t-4 border-t-[#800000] p-5 shadow-sm hover:shadow-md transition"
+                            style={{ animationDelay: "360ms" }}
+                        >
                             <div className="flex items-center justify-between">
                                 <div className="text-xs font-bold uppercase tracking-wider text-[#800000]">
                                     Program Studi
                                 </div>
-                                <span className="p-2 rounded-lg bg-[#800000]/10 text-[#800000]">
+                                <span className="gentle-float p-2 rounded-xl bg-amber-50 border border-amber-200/80 text-[#800000]">
                                     <svg
                                         className="w-4 h-4"
                                         fill="none"
@@ -304,12 +367,15 @@ export default function LandingPage() {
                             </p>
                         </div>
 
-                        <div className="bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-[#800000] p-5 shadow-sm hover:shadow-md transition">
+                        <div
+                            className="enter-stagger bg-white rounded-2xl border border-stone-200/90 border-t-4 border-t-amber-500 p-5 shadow-sm hover:shadow-md transition"
+                            style={{ animationDelay: "440ms" }}
+                        >
                             <div className="flex items-center justify-between">
-                                <div className="text-xs font-bold uppercase tracking-wider text-[#800000]">
+                                <div className="text-xs font-bold uppercase tracking-wider text-amber-700">
                                     Layanan Publik
                                 </div>
-                                <span className="p-2 rounded-lg bg-[#800000]/10 text-[#800000]">
+                                <span className="p-2 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700">
                                     <svg
                                         className="w-4 h-4"
                                         fill="none"
@@ -333,12 +399,15 @@ export default function LandingPage() {
                             </p>
                         </div>
 
-                        <div className="bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-[#800000] p-5 shadow-sm hover:shadow-md transition">
+                        <div
+                            className="enter-stagger bg-white rounded-2xl border border-stone-200/90 border-t-4 border-t-[#800000] p-5 shadow-sm hover:shadow-md transition"
+                            style={{ animationDelay: "520ms" }}
+                        >
                             <div className="flex items-center justify-between">
                                 <div className="text-xs font-bold uppercase tracking-wider text-[#800000]">
                                     Akses Internal
                                 </div>
-                                <span className="p-2 rounded-lg bg-[#800000]/10 text-[#800000]">
+                                <span className="p-2 rounded-xl bg-[#800000]/10 text-[#800000]">
                                     <svg
                                         className="w-4 h-4"
                                         fill="none"
@@ -359,7 +428,7 @@ export default function LandingPage() {
                             </div>
                             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
                                 Gunakan menu Login di atas untuk masuk ke halaman{" "}
-                                <code className="px-1.5 py-0.5 rounded bg-slate-100 text-[#800000] font-semibold">
+                                <code className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-[#800000] font-semibold">
                                     /masuk
                                 </code>
                                 .
@@ -369,34 +438,41 @@ export default function LandingPage() {
                 </section>
 
                 {/* Daftar Informasi Utama */}
-                <section id="informasi" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+                <section
+                    id="informasi"
+                    className="enter-stagger max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20"
+                    style={{ animationDelay: "560ms" }}
+                >
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                         <div>
-                            <span className="text-xs font-bold uppercase tracking-wider text-[#800000]">
+                            <span className="inline-block text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100/80 border border-amber-300/60 px-3 py-1 rounded-full">
                                 Direktori Layanan
                             </span>
-                            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
                                 Informasi Fakultas Hukum
                             </h2>
                             <p className="text-slate-600 text-sm sm:text-base mt-1.5 max-w-2xl">
                                 Rangkuman informasi utama yang ditampilkan pada halaman depan.
                             </p>
                         </div>
-                        <div className="h-1 w-20 rounded-full bg-[#800000] hidden sm:block" />
+                        <div className="hidden sm:flex items-center gap-1.5">
+                            <span className="h-1.5 w-14 rounded-full bg-[#800000]" />
+                            <span className="h-1.5 w-5 rounded-full bg-amber-500" />
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {INFORMASI_UTAMA.map((info, idx) => (
                             <article
                                 key={info.judul}
-                                className="group bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between hover:border-[#800000]/40 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+                                className="group bg-white rounded-2xl border border-stone-200/90 p-6 flex flex-col justify-between hover:border-[#800000]/45 hover:shadow-xl hover:-translate-y-1 transition-all duration-200"
                             >
                                 <div>
                                     <div className="flex items-center justify-between gap-2 mb-4">
-                                        <span className="inline-block text-xs font-semibold text-[#800000] bg-[#800000]/10 border border-[#800000]/20 px-3 py-1 rounded-full">
+                                        <span className="inline-block text-xs font-semibold text-[#800000] bg-amber-50 border border-amber-300/70 px-3 py-1 rounded-full">
                                             {info.kategori}
                                         </span>
-                                        <span className="text-xs font-bold text-slate-300 group-hover:text-[#800000]/60 transition">
+                                        <span className="text-xs font-extrabold text-amber-600/70 group-hover:text-[#800000] transition">
                                             0{idx + 1}
                                         </span>
                                     </div>
@@ -408,9 +484,11 @@ export default function LandingPage() {
                                     </p>
                                 </div>
 
-                                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400 group-hover:text-[#800000] transition">
+                                <div className="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-xs font-semibold text-slate-400 group-hover:text-[#800000] transition">
                                     <span>Informasi Resmi Fakultas</span>
-                                    <span>→</span>
+                                    <span className="text-amber-600 group-hover:translate-x-1 transition-transform">
+                                        →
+                                    </span>
                                 </div>
                             </article>
                         ))}
@@ -421,23 +499,25 @@ export default function LandingPage() {
             {/* Footer */}
             <footer
                 id="kontak"
-                className="bg-gradient-to-r from-[#3a0000] via-[#520000] to-[#3a0000] text-red-100/80 border-t-4 border-[#800000]"
+                className="bg-gradient-to-r from-[#360000] via-[#520000] to-[#360000] text-red-100/85 border-t-4 border-amber-500"
             >
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
                     <div className="flex items-center gap-3">
-                        <img
-                            src="/unpam-logo.png"
-                            alt="Logo Fakultas Hukum"
-                            className="h-8 w-8 object-contain brightness-110"
-                        />
+                        <div className="p-1.5 rounded-xl bg-white/10 border border-amber-300/30">
+                            <img
+                                src="/unpam-logo.png"
+                                alt="Logo Fakultas Hukum"
+                                className="h-8 w-8 object-contain"
+                            />
+                        </div>
                         <div>
                             <div className="font-bold text-white">Fakultas Hukum</div>
-                            <p className="text-red-200/75 text-xs mt-0.5">
+                            <p className="text-amber-200/80 text-xs mt-0.5">
                                 Informasi akademik & layanan fakultas.
                             </p>
                         </div>
                     </div>
-                    <div className="text-xs text-red-200/75">
+                    <div className="text-xs text-red-100/75">
                         © {new Date().getFullYear()} Fakultas Hukum. All rights reserved.
                     </div>
                 </div>

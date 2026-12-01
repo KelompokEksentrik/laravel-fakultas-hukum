@@ -12,6 +12,8 @@ import { gunakanAutentikasi } from "../../konteks/KonteksAutentikasi";
 import {
   DEFAULT_NAVIGASI,
   navigasiApi,
+  type FooterKampusItem,
+  type FooterLinkItem,
   type ItemMenuPublik,
   type PengaturanNavigasiData,
   type SubMenuPublik,
@@ -53,6 +55,74 @@ export default function NavigasiPublikAdmin() {
   const [pesan, setPesan] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
+
+  const [fEmailFooter, setFEmailFooter] = useState(
+    form.footer_email ?? DEFAULT_NAVIGASI.footer_email ?? ""
+  );
+  const [fKampusNama, setFKampusNama] = useState("");
+  const [fKampusAlamat, setFKampusAlamat] = useState("");
+
+  const [footerKategori, setFooterKategori] = useState<
+    "footer_kontak" | "footer_user_links" | "footer_link_terkait"
+  >("footer_link_terkait");
+  const [fFooterLabel, setFFooterLabel] = useState("");
+  const [fFooterTipe, setFFooterTipe] = useState<"internal" | "external">("external");
+  const [fFooterUrl, setFFooterUrl] = useState("");
+
+  useEffect(() => {
+    setFEmailFooter(form.footer_email ?? DEFAULT_NAVIGASI.footer_email ?? "");
+  }, [form.footer_email]);
+
+  const tambahKampusFooter = () => {
+    if (!fKampusNama.trim() || !fKampusAlamat.trim()) return;
+    const itemBaru: FooterKampusItem = {
+      id: `kampus-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      nama: fKampusNama.trim(),
+      alamat: fKampusAlamat.trim(),
+      aktif: true,
+    };
+    setForm((prev) => ({
+      ...prev,
+      footer_email: fEmailFooter.trim(),
+      footer_kampus: [...(prev.footer_kampus ?? []), itemBaru],
+    }));
+    setFKampusNama("");
+    setFKampusAlamat("");
+  };
+
+  const hapusKampusFooter = (id: string) => {
+    setForm((prev) => ({
+      ...prev,
+      footer_kampus: (prev.footer_kampus ?? []).filter((k) => k.id !== id),
+    }));
+  };
+
+  const tambahLinkFooter = () => {
+    if (!fFooterLabel.trim() || !fFooterUrl.trim()) return;
+    const linkBaru: FooterLinkItem = {
+      id: `flink-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      label: fFooterLabel.trim(),
+      url: fFooterUrl.trim(),
+      tipe_link: fFooterTipe,
+      aktif: true,
+    };
+    setForm((prev) => ({
+      ...prev,
+      [footerKategori]: [...(prev[footerKategori] ?? []), linkBaru],
+    }));
+    setFFooterLabel("");
+    setFFooterUrl("");
+  };
+
+  const hapusLinkFooter = (
+    kategori: "footer_kontak" | "footer_user_links" | "footer_link_terkait",
+    id: string
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      [kategori]: (prev[kategori] ?? []).filter((item) => item.id !== id),
+    }));
+  };
 
   // State Modal Form Menu / Submenu
   const [modal, setModal] = useState<ModalMode>({ kind: "closed" });
@@ -600,6 +670,184 @@ export default function NavigasiPublikAdmin() {
                   )}
                 </tbody>
               </table>
+            </div>
+          </div>
+          {/* Kelola Info Kampus, Email & Link Footer */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Info Kampus & Email */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">
+                  Info Kampus & Email Footer
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Atur alamat kampus dan email resmi yang tampil di kolom kiri footer
+                </p>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Email Resmi
+                </label>
+                <input
+                  type="text"
+                  value={fEmailFooter}
+                  onChange={(e) => {
+                    setFEmailFooter(e.target.value);
+                    setForm((prev) => ({ ...prev, footer_email: e.target.value }));
+                  }}
+                  placeholder="humas@unpam.ac.id"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={fKampusNama}
+                  onChange={(e) => setFKampusNama(e.target.value)}
+                  placeholder="Nama Kampus (mis. Kampus Pusat)"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                />
+                <input
+                  type="text"
+                  value={fKampusAlamat}
+                  onChange={(e) => setFKampusAlamat(e.target.value)}
+                  placeholder="Alamat lengkap kampus"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={tambahKampusFooter}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-900 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Tambah Info Kampus</span>
+              </button>
+
+              <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                {(form.footer_kampus ?? []).map((k) => (
+                  <div
+                    key={k.id}
+                    className="flex items-start justify-between gap-3 px-3.5 py-2.5 text-xs"
+                  >
+                    <div>
+                      <div className="font-semibold text-slate-800">{k.nama}</div>
+                      <div className="text-slate-500">{k.alamat}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => hapusKampusFooter(k.id)}
+                      title="Hapus Kampus"
+                      className="rounded p-1 text-red-600 hover:bg-red-50 cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Kelola Link Footer (KONTAK, USER, LINK TERKAIT) */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Kelola Link Footer</h2>
+                <p className="text-xs text-slate-500">
+                  Tambah atau hapus tautan pada bagian KONTAK, USER, maupun LINK TERKAIT
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <select
+                  value={footerKategori}
+                  onChange={(e) =>
+                    setFooterKategori(
+                      e.target.value as
+                      | "footer_kontak"
+                      | "footer_user_links"
+                      | "footer_link_terkait"
+                    )
+                  }
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                >
+                  <option value="footer_kontak">KONTAK</option>
+                  <option value="footer_user_links">USER</option>
+                  <option value="footer_link_terkait">LINK TERKAIT</option>
+                </select>
+
+                <select
+                  value={fFooterTipe}
+                  onChange={(e) =>
+                    setFFooterTipe(e.target.value as "internal" | "external")
+                  }
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                >
+                  <option value="external">External URL</option>
+                  <option value="internal">Internal Route</option>
+                </select>
+
+                <input
+                  type="text"
+                  value={fFooterLabel}
+                  onChange={(e) => setFFooterLabel(e.target.value)}
+                  placeholder="Label link (mis. PMB atau Event)"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                />
+
+                <input
+                  type="text"
+                  value={fFooterUrl}
+                  onChange={(e) => setFFooterUrl(e.target.value)}
+                  placeholder="URL / Path (mis. https://pmb.unpam.ac.id atau /dosen)"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={tambahLinkFooter}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#800000] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#660000] cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Tambah Link Footer</span>
+              </button>
+
+              <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 rounded-lg border border-slate-200">
+                {(["footer_kontak", "footer_user_links", "footer_link_terkait"] as const).map(
+                  (kat) => {
+                    const judulKat =
+                      kat === "footer_kontak"
+                        ? "KONTAK"
+                        : kat === "footer_user_links"
+                          ? "USER"
+                          : "LINK TERKAIT";
+                    return (form[kat] ?? []).map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                            {judulKat}
+                          </span>
+                          <span className="font-semibold text-slate-800">{item.label}</span>
+                          <span className="ml-2 text-slate-400 truncate">{item.url}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => hapusLinkFooter(kat, item.id)}
+                          title="Hapus Link"
+                          className="rounded p-1 text-red-600 hover:bg-red-50 cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ));
+                  }
+                )}
+              </div>
             </div>
           </div>
 

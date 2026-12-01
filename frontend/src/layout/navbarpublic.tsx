@@ -483,17 +483,109 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
             <div className="flex-1">{children}</div>
 
             {config.footer_aktif && (
-                <footer className="border-t border-[#e8d5d5] bg-[#4a0000] text-white">
-                    <div className="container mx-auto flex flex-col justify-between gap-4 px-4 py-7 sm:flex-row sm:items-center lg:px-6">
-                        <div className="max-w-xl space-y-1">
-                            <div className="text-sm font-semibold">{config.brand_judul}</div>
-                            {config.footer_deskripsi && (
-                                <p className="text-xs leading-relaxed text-white/80">
-                                    {config.footer_deskripsi}
-                                </p>
-                            )}
+                <footer className="border-t border-slate-200 bg-white text-[#334155]">
+                    <div className="container mx-auto px-4 pt-10 pb-6 lg:px-8">
+                        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+                            {/* Kolom Kiri: Brand + Kampus + Email */}
+                            <div className="space-y-5 md:col-span-6">
+                                <Link to="/" className="inline-flex items-center gap-3.5">
+                                    <img
+                                        src={DEFAULT_LOGO_UNPAM}
+                                        alt={config.brand_judul || "Ilmu Hukum"}
+                                        className="h-14 w-14 rounded-full object-contain shrink-0"
+                                    />
+                                    <span className="text-2xl sm:text-3xl font-bold text-[#0f172a] tracking-tight">
+                                        {config.brand_judul || "Ilmu Hukum"}
+                                    </span>
+                                </Link>
+
+                                <div className="space-y-4 text-xs sm:text-[13px] leading-relaxed text-[#1e293b]">
+                                    {(config.footer_kampus ?? DEFAULT_NAVIGASI.footer_kampus ?? [])
+                                        .filter((k) => k.aktif !== false)
+                                        .map((kampus) => (
+                                            <div key={kampus.id} className="space-y-0.5">
+                                                <div className="font-bold text-[#334155]">{kampus.nama}</div>
+                                                <p className="max-w-md text-[#1e293b]">{kampus.alamat}</p>
+                                            </div>
+                                        ))}
+
+                                    {(config.footer_email ?? DEFAULT_NAVIGASI.footer_email) && (
+                                        <div className="pt-1 text-[#1e293b]">
+                                            <span>E-mail: </span>
+                                            <a
+                                                href={`mailto:${config.footer_email ?? DEFAULT_NAVIGASI.footer_email}`}
+                                                className="hover:underline"
+                                            >
+                                                {config.footer_email ?? DEFAULT_NAVIGASI.footer_email}
+                                            </a>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Kolom Tengah: KONTAK & USER */}
+                            <div className="space-y-8 md:col-span-3">
+                                <div className="space-y-3">
+                                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#334155]">
+                                        KONTAK
+                                    </h3>
+                                    <ul className="space-y-2 text-[11px] sm:text-xs uppercase tracking-wide text-[#64748b]">
+                                        {(config.footer_kontak ?? DEFAULT_NAVIGASI.footer_kontak ?? [])
+                                            .filter((item) => item.aktif !== false)
+                                            .map((item) => (
+                                                <li key={item.id}>
+                                                    {renderTargetLink(
+                                                        item,
+                                                        "inline-block hover:text-[#800000] transition-colors"
+                                                    )}
+                                                </li>
+                                            ))}
+                                    </ul>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#334155]">
+                                        USER
+                                    </h3>
+                                    <ul className="space-y-2 text-[11px] sm:text-xs tracking-wide text-[#64748b]">
+                                        {(config.footer_user_links ?? DEFAULT_NAVIGASI.footer_user_links ?? [])
+                                            .filter((item) => item.aktif !== false)
+                                            .map((item) => (
+                                                <li key={item.id}>
+                                                    {renderTargetLink(
+                                                        item,
+                                                        "inline-block hover:text-[#800000] transition-colors"
+                                                    )}
+                                                </li>
+                                            ))}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            {/* Kolom Kanan: LINK TERKAIT */}
+                            <div className="space-y-3 md:col-span-3">
+                                <h3 className="text-xs font-bold uppercase tracking-wider text-[#334155]">
+                                    LINK TERKAIT
+                                </h3>
+                                <ul className="space-y-2 text-[11px] sm:text-xs uppercase tracking-wide text-[#64748b]">
+                                    {(config.footer_link_terkait ?? DEFAULT_NAVIGASI.footer_link_terkait ?? [])
+                                        .filter((item) => item.aktif !== false)
+                                        .map((item) => (
+                                            <li key={item.id}>
+                                                {renderTargetLink(
+                                                    item,
+                                                    "inline-block hover:text-[#800000] transition-colors"
+                                                )}
+                                            </li>
+                                        ))}
+                                </ul>
+                            </div>
                         </div>
-                        <div className="text-xs text-white/75">{config.footer_hak_cipta}</div>
+
+                        {/* Garis Pembatas & Hak Cipta Tengah */}
+                        <div className="mt-10 border-t border-slate-300 pt-5 text-center text-xs text-[#475569]">
+                            {config.footer_hak_cipta || "© Ilmu Hukum - All rights reserved"}
+                        </div>
                     </div>
                 </footer>
             )}

@@ -30,6 +30,11 @@ export interface PengaturanNavigasiData {
     menu_items: ItemMenuPublik[];
     footer_deskripsi: string;
     footer_hak_cipta: string;
+    footer_email?: string;
+    footer_kampus?: FooterKampusItem[];
+    footer_kontak?: FooterLinkItem[];
+    footer_user_links?: FooterLinkItem[];
+    footer_link_terkait?: FooterLinkItem[];
 }
 
 export const DEFAULT_NAVIGASI: PengaturanNavigasiData = {
@@ -75,9 +80,72 @@ export const DEFAULT_NAVIGASI: PengaturanNavigasiData = {
             children: [],
         },
     ],
+    footer_email: "humas@unpam.ac.id",
+    footer_kampus: [
+        {
+            id: "kampus-pusat",
+            nama: "Kampus Pusat",
+            alamat:
+                "Jl. Surya Kencana No.1, Pamulang Bar., Kec. Pamulang, Kota Tangerang Selatan, Banten 15417",
+            aktif: true,
+        },
+        {
+            id: "kampus-viktor",
+            nama: "Kampus Viktor",
+            alamat:
+                "Jl. Raya Puspitek, Buaran, Kec. Pamulang, Kota Tangerang Selatan, Banten 15310",
+            aktif: true,
+        },
+        {
+            id: "kampus-witana-harja",
+            nama: "Kampus Witana Harja",
+            alamat:
+                "Jl. Witana Harja No.18b, Pamulang Bar., Kec. Pamulang, Kota Tangerang Selatan, Banten 15417",
+            aktif: true,
+        },
+        {
+            id: "kampus-serang",
+            nama: "Kampus Serang",
+            alamat:
+                "Jl. Lintas Serang - Jakarta Kampung Malandang Kel. Kelodran Kec. Walantaka, Kota Serang - Banten 42183",
+            aktif: true,
+        },
+    ],
+    footer_kontak: [
+        { id: "kontak-fakultas", label: "FAKULTAS", url: "/", tipe_link: "internal", aktif: true },
+        {
+            id: "kontak-universitas",
+            label: "UNIVERSITAS",
+            url: "https://unpam.ac.id",
+            tipe_link: "external",
+            aktif: true,
+        },
+    ],
+    footer_user_links: [
+        { id: "user-my-unpam", label: "MY UNPAM", url: "https://my.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "user-my-dosen", label: "MY DOSEN", url: "https://mydosen.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "user-lembaga-bahasa", label: "LEMBAGA BAHASA", url: "https://lb.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "user-siskerma", label: "SISKERMA", url: "https://siskerma.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "user-siskemu", label: "SISKEMU", url: "https://siskemu.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "user-event", label: "Event", url: "/kalender-akademik", tipe_link: "internal", aktif: true },
+    ],
+    footer_link_terkait: [
+        { id: "link-web-univ", label: "WEB UNIVERITAS", url: "https://unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-lp3", label: "LP3", url: "https://lp3.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-lppm", label: "LPPM", url: "https://lppm.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-lpm", label: "LPM", url: "https://lpm.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-perpus", label: "PERPUSTKAAN", url: "https://perpustakaan.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-lsp", label: "LSP", url: "https://lsp.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-lkk", label: "LKK", url: "https://lkk.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-lka", label: "LKA", url: "https://lka.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-pmb", label: "PMB", url: "https://pmb.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-kerjasama", label: "LEMBAGA KERJASAMA", url: "https://kerjasama.unpam.ac.id", tipe_link: "external", aktif: true },
+        { id: "link-kepegawaian", label: "KEPEGAWAIAN", url: "https://kepegawaian.unpam.ac.id", tipe_link: "external", aktif: true },
+    ],
+    footer_hak_cipta: "© Ilmu Hukum - All rights reserved",
     footer_deskripsi:
         "Program Studi S-1 Ilmu Hukum — Pengembangan kurikulum berbasis Outcome-Based Education (OBE).",
-    footer_hak_cipta: "© 2026 Fakultas Hukum Universitas Pamulang",
+    // footer_hak_cipta: "© 2026 Fakultas Hukum Universitas Pamulang",
 };
 const NAVIGASI_CACHE_KEY = "fh_unpam_navigasi_cache_v1";
 
@@ -212,3 +280,17 @@ export const navigasiApi = {
         };
     },
 };
+export interface FooterLinkItem {
+    id: string;
+    label: string;
+    url: string;
+    tipe_link?: "internal" | "external";
+    aktif?: boolean;
+}
+
+export interface FooterKampusItem {
+    id: string;
+    nama: string;
+    alamat: string;
+    aktif?: boolean;
+}

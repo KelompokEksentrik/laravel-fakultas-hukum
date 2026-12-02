@@ -11,6 +11,8 @@ import DosenAdmin from './page/dashboard/dosen';
 import KurikulumAdmin from './page/dashboard/kurikulum';
 import PetaKurikulum from './page/public/PetaKurikulumPage';
 import NavigasiAdmin from './page/dashboard/navigasi';
+import RektoratAdmin from './page/dashboard/rektorat';
+import RektoratPublik from './page/public/RektoratPublik';
 
 function RuteTerproteksi({ children }: { children: ReactNode }) {
   const { sudahMasuk, memuat } = gunakanAutentikasi();
@@ -85,7 +87,17 @@ export default function App() {
               </RuteTerproteksi>
             }
           />
+          <Route
+            path="/dashboard/rektorat"
+            element={
+              <RuteTerproteksi>
+                <RektoratAdmin />
+              </RuteTerproteksi>
+            }
+          />
 
+          {/* Route Publik */}
+          <Route path="/rektorat" element={<RektoratPublik />} />
           <Route path="/dosen" element={<DosenPublik />} />
           <Route path="/peta-kurikulum" element={<PetaKurikulum />} />
           <Route path="*" element={<Navigate to="/masuk" replace />} />

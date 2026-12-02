@@ -5,14 +5,18 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\DosenController;
 use App\Http\Controllers\Api\KurikulumController;
 use App\Http\Controllers\Api\PengaturanNavigasiController;
+use App\Http\Controllers\Api\PengaturanRektoratController;
+
 
 Route::prefix('v1')->group(function () {
     Route::post('/masuk', [AutentikasiController::class, 'masuk']);
 
     Route::get('/publik/dosen', [DosenController::class, 'publik']);
     Route::get('/publik/kurikulum-peta', [KurikulumController::class, 'publik']);
-Route::get('/publik/navigasi', [PengaturanNavigasiController::class, 'publik']);
+    Route::get('/publik/navigasi', [PengaturanNavigasiController::class, 'publik']);
+    Route::get('/publik/rektorat', [PengaturanRektoratController::class, 'publik']);
 
+    // Admin
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/profil', [AutentikasiController::class, 'profil']);
         Route::post('/keluar', [AutentikasiController::class, 'keluar']);
@@ -40,6 +44,11 @@ Route::get('/publik/navigasi', [PengaturanNavigasiController::class, 'publik']);
         Route::post('/kurikulum-peta/seed-default', [KurikulumController::class, 'seedDefault']);
         });
 
+        // Rektorat
+        Route::get('/rektorat', [PengaturanRektoratController::class, 'showAdmin']);
+        Route::put('/rektorat', [PengaturanRektoratController::class, 'updateAdmin']);
+        Route::post('/rektorat-upload', [PengaturanRektoratController::class, 'upload']);
+        
         // Navigasi
         Route::get('/navigasi-publik', [PengaturanNavigasiController::class, 'show']);
         Route::put('/navigasi-publik', [PengaturanNavigasiController::class, 'update']);

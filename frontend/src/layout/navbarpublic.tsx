@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronDown, Menu, X } from "lucide-react";
+import {
+    Award,
+    Building2,
+    ChevronDown,
+    ChevronUp,
+    FileSearch,
+    FileText,
+    Globe,
+    GraduationCap,
+    Handshake,
+    Info,
+    Menu,
+    School,
+    X,
+} from "lucide-react";
 import {
     DEFAULT_NAVIGASI,
     getCachedNavigasi,
@@ -16,6 +30,19 @@ interface NavbarPublicProps {
 
 const DEFAULT_LOGO_UNPAM =
     "https://satu.unpam.ac.id/assets/unpam-logo-BVyurWhA.png";
+
+function ambilIkonMenuMobile(label: string) {
+    const teks = label.toLowerCase();
+    if (teks.includes("profil")) return <Building2 className="w-4 h-4" />;
+    if (teks.includes("akademik")) return <School className="w-4 h-4" />;
+    if (teks.includes("kemahasiswaan")) return <GraduationCap className="w-4 h-4" />;
+    if (teks.includes("penelitian")) return <FileSearch className="w-4 h-4" />;
+    if (teks.includes("pkm")) return <Globe className="w-4 h-4" />;
+    if (teks.includes("kerjasama")) return <Handshake className="w-4 h-4" />;
+    if (teks.includes("info")) return <Info className="w-4 h-4" />;
+    if (teks.includes("akreditasi")) return <Award className="w-4 h-4" />;
+    return <FileText className="w-4 h-4" />;
+}
 
 export default function NavbarPublic({ children }: NavbarPublicProps) {
     const cached = getCachedNavigasi();
@@ -140,7 +167,8 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
         },
         className: string,
         onClick?: () => void,
-        showHoverBar = false
+        showHoverBar = false,
+        prefixIcon?: ReactNode
     ) => {
         const targetUrl = resolveUrl(item.url, item.tipe_link);
         const isExternal =
@@ -148,6 +176,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
 
         const content = (
             <>
+                {prefixIcon}
                 <span>{item.label}</span>
                 {showHoverBar && (
                     <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#facc15] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
@@ -389,57 +418,111 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                             </nav>
                         </header>
 
-                        {/* Menu Navigasi Mobile */}
+                        {/* Menu Navigasi Mobile (Drawer Kiri) */}
                         {mobileMenuOpen && (
-                            <div className="md:hidden border-t border-white/15 bg-[#660000] px-4 py-3 space-y-1">
-                                {visibleMenus.map((item) => {
-                                    const activeChildren = (item.children || []).filter((c) => c.aktif);
-                                    const hasSubmenu = item.memiliki_submenu && activeChildren.length > 0;
+                            <div className="fixed inset-0 z-[100] md:hidden flex">
+                                {/* Backdrop blur */}
+                                <div
+                                    className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                />
 
-                                    if (hasSubmenu) {
-                                        const isSubOpen = openMobileSubId === item.id;
-                                        return (
-                                            <div key={item.id} className="space-y-1">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setOpenMobileSubId((prev) => (prev === item.id ? null : item.id))
-                                                    }
-                                                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium uppercase tracking-wide text-white hover:bg-white/10"
-                                                >
-                                                    <span>{item.label}</span>
-                                                    <ChevronDown
-                                                        className={`w-4 h-4 transition-transform ${isSubOpen ? "rotate-180" : ""
-                                                            }`}
-                                                    />
-                                                </button>
-                                                {isSubOpen && (
-                                                    <div className="ml-3 space-y-1 border-l border-amber-400/60 pl-3">
-                                                        {activeChildren.map((sub) =>
-                                                            renderTargetLink(
-                                                                sub,
-                                                                `block rounded-lg px-3 py-2 text-xs font-medium uppercase tracking-wide ${pathname === sub.url
-                                                                    ? "bg-amber-400 text-[#222222]"
-                                                                    : "text-white/90 hover:bg-white/10"
-                                                                }`,
-                                                                () => setMobileMenuOpen(false)
-                                                            )
+                                {/* Panel Drawer Kiri */}
+                                <aside className="relative z-10 flex h-full w-[285px] max-w-[82vw] flex-col bg-[#800000] text-white shadow-2xl overflow-y-auto">
+                                    {/* Header Drawer */}
+                                    <div className="flex items-center justify-between px-5 pt-5 pb-4">
+                                        <Link
+                                            to="https://hukum.unpam.ac.id/"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="flex items-center gap-3 min-w-0"
+                                        >
+                                            <img
+                                                src={DEFAULT_LOGO_UNPAM}
+                                                alt={config.brand_judul || "UNPAM"}
+                                                className="h-10 w-10 rounded-full object-cover shrink-0"
+                                            />
+                                            <span className="text-lg font-medium tracking-wide text-white truncate">
+                                                {config.brand_judul || "UNPAM"}
+                                            </span>
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="p-1.5 text-white/90 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                                            aria-label="Tutup menu navigasi"
+                                        >
+                                            <X className="w-5 h-5" />
+                                        </button>
+                                    </div>
+
+                                    {/* Daftar Menu */}
+                                    <nav className="flex-1 px-5 pb-6">
+                                        {visibleMenus.map((item) => {
+                                            const activeChildren = (item.children || []).filter((c) => c.aktif);
+                                            const hasSubmenu = item.memiliki_submenu && activeChildren.length > 0;
+                                            const isSubOpen = openMobileSubId === item.id;
+
+                                            if (hasSubmenu) {
+                                                return (
+                                                    <div key={item.id} className="border-b border-white/15">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setOpenMobileSubId((prev) =>
+                                                                    prev === item.id ? null : item.id
+                                                                )
+                                                            }
+                                                            className="flex w-full items-center gap-3.5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-white hover:text-white/90 cursor-pointer"
+                                                        >
+                                                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white/10 text-white">
+                                                                {ambilIkonMenuMobile(item.label)}
+                                                            </span>
+                                                            <span className="flex-1 truncate">{item.label}</span>
+                                                            <ChevronUp
+                                                                className={`w-4 h-4 shrink-0 text-white/90 transition-transform duration-200 ${
+                                                                    isSubOpen ? "rotate-180" : ""
+                                                                }`}
+                                                            />
+                                                        </button>
+                                                        {isSubOpen && (
+                                                            <div className="pb-3 pl-11 pr-1 space-y-1">
+                                                                {activeChildren.map((sub) =>
+                                                                    renderTargetLink(
+                                                                        sub,
+                                                                        `block rounded px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
+                                                                            pathname === sub.url
+                                                                                ? "bg-[#0b2559] text-white"
+                                                                                : "text-white/90 hover:bg-[#0b2559] hover:text-white"
+                                                                        }`,
+                                                                        () => setMobileMenuOpen(false)
+                                                                    )
+                                                                )}
+                                                            </div>
                                                         )}
                                                     </div>
-                                                )}
-                                            </div>
-                                        );
-                                    }
+                                                );
+                                            }
 
-                                    return renderTargetLink(
-                                        item,
-                                        `block rounded-lg px-3 py-2 text-xs font-medium uppercase tracking-wide ${pathname === item.url
-                                            ? "bg-amber-400 text-[#222222]"
-                                            : "text-white/90 hover:bg-white/10"
-                                        }`,
-                                        () => setMobileMenuOpen(false)
-                                    );
-                                })}
+                                            return (
+                                                <div key={item.id} className="border-b border-white/15">
+                                                    {renderTargetLink(
+                                                        item,
+                                                        `flex w-full items-center gap-3.5 py-3.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
+                                                            pathname === item.url
+                                                                ? "text-amber-300"
+                                                                : "text-white hover:text-white/90"
+                                                        }`,
+                                                        () => setMobileMenuOpen(false),
+                                                        false,
+                                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white/10 text-white">
+                                                            {ambilIkonMenuMobile(item.label)}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </nav>
+                                </aside>
                             </div>
                         )}
                     </div>

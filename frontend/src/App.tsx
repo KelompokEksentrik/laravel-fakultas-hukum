@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { PenyediaAutentikasi, gunakanAutentikasi } from './konteks/KonteksAutentikasi';
+import ModalAlert from './komponen/ModalAlert';
 import LandingPage from './page/LandingPage';
 import HalamanMasuk from './page/auth/login';
 import RingkasanDashboard from './page/dashboard/dashboard';
@@ -103,6 +104,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/masuk" replace />} />
         </Routes>
       </BrowserRouter>
+      <ModalAlert />
     </PenyediaAutentikasi>
   );
 }

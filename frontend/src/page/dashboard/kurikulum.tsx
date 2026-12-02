@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import TataLetakDashboard from "../../layout/dashboard";
+import { tampilkanAlert } from "../../komponen/ModalAlert";
 import {
     kurikulumApi,
     type KurikulumCpl,
@@ -133,13 +134,13 @@ export default function KurikulumAdmin() {
                 await loadData(editingProfilId);
                 const msg = "Profil lulusan diperbarui.";
                 setFeedback({ type: "success", text: msg });
-                window.alert(msg);
+                tampilkanAlert(msg);
             } else {
                 const created = await kurikulumApi.createProfil(payload);
                 await loadData(created.id);
                 const msg = "Profil lulusan ditambahkan.";
                 setFeedback({ type: "success", text: msg });
-                window.alert(msg);
+                tampilkanAlert(msg);
             }
             resetProfilForm();
         } catch (err) {
@@ -200,12 +201,12 @@ export default function KurikulumAdmin() {
                 await kurikulumApi.updateCpl(activeProfil.id, editingCplId, payload);
                 const msg = "CPL diperbarui.";
                 setFeedback({ type: "success", text: msg });
-                window.alert(msg);
+                tampilkanAlert(msg);
             } else {
                 await kurikulumApi.createCpl(activeProfil.id, payload);
                 const msg = "CPL ditambahkan.";
                 setFeedback({ type: "success", text: msg });
-                window.alert(msg);
+                tampilkanAlert(msg);
             }
             resetCplForm();
             await loadData(activeProfil.id);
@@ -271,12 +272,12 @@ export default function KurikulumAdmin() {
                 await kurikulumApi.updateMataKuliah(activeProfil.id, editingMkId, payload);
                 const msg = "Mata kuliah diperbarui.";
                 setFeedback({ type: "success", text: msg });
-                window.alert(msg);
+                tampilkanAlert(msg);
             } else {
                 await kurikulumApi.createMataKuliah(activeProfil.id, payload);
                 const msg = "Mata kuliah ditambahkan.";
                 setFeedback({ type: "success", text: msg });
-                window.alert(msg);
+                tampilkanAlert(msg);
             }
             resetMkForm();
             await loadData(activeProfil.id);
@@ -321,7 +322,7 @@ export default function KurikulumAdmin() {
                 type: "success",
                 text: msg,
             });
-            window.alert(msg);
+            tampilkanAlert(msg);
         } catch (err) {
             setFeedback({
                 type: "error",

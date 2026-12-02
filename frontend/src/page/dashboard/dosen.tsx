@@ -13,6 +13,7 @@ import {
     ChevronRight,
 } from 'lucide-react';
 import TataLetakDashboard from '../../layout/dashboard';
+import { tampilkanAlert } from '../../komponen/ModalAlert';
 
 interface Dosen {
     id: number;
@@ -220,7 +221,7 @@ export default function ManajemenDosen() {
             setPesanSukses(pesanBerhasil);
             setModalTerbuka(false);
             void muatDataDosen(halaman, perHalaman, kataKunci);
-            window.alert(pesanBerhasil);
+            tampilkanAlert(pesanBerhasil);
         } catch (err: any) {
             setPesanError(err.message || 'Gagal menyimpan data.');
         } finally {
@@ -282,7 +283,7 @@ export default function ManajemenDosen() {
             setPesanSukses(pesanImpor);
             setHalaman(1);
             void muatDataDosen(1, perHalaman, kataKunci);
-            window.alert(pesanImpor);
+            tampilkanAlert(pesanImpor);
         } catch (err: any) {
             setPesanError(err.message || 'Terjadi kesalahan saat impor CSV.');
         } finally {

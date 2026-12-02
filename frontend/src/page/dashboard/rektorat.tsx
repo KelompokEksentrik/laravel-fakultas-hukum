@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Plus, SquarePen, Trash2, Upload, X } from "lucide-react";
 import TataLetakDashboard from "../../layout/dashboard";
+import { tampilkanAlert } from "../../komponen/ModalAlert";
 import {
     DEFAULT_REKTORAT,
     rektoratApi,
@@ -153,7 +154,7 @@ export default function RektoratAdmin() {
                 type: "success",
                 text: msg,
             });
-            window.alert(msg);
+            tampilkanAlert(msg);
         } catch (err) {
             setPesan({
                 type: "error",

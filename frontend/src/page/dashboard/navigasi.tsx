@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import TataLetakDashboard from "../../layout/dashboard";
+import { tampilkanAlert } from "../../komponen/ModalAlert";
 import { gunakanAutentikasi } from "../../konteks/KonteksAutentikasi";
 import {
   DEFAULT_NAVIGASI,
@@ -362,7 +363,7 @@ export default function NavigasiPublikAdmin() {
       setForm(disimpan);
       const msg = "Pengaturan Navbar & Footer publik berhasil disimpan.";
       setPesan({ type: "success", text: msg });
-      window.alert(msg);
+      tampilkanAlert(msg);
     } catch (err) {
       setPesan({
         type: "error",

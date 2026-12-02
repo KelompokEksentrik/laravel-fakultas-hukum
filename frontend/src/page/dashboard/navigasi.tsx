@@ -18,6 +18,7 @@ import {
   type ItemMenuPublik,
   type PengaturanNavigasiData,
   type SubMenuPublik,
+  type SubSubMenuPublik,
 } from "../../service/navigasiApi";
 
 type ModalMode =
@@ -25,7 +26,14 @@ type ModalMode =
   | { kind: "create-menu" }
   | { kind: "edit-menu"; menu: ItemMenuPublik }
   | { kind: "create-submenu"; parentMenu: ItemMenuPublik }
-  | { kind: "edit-submenu"; parentMenu: ItemMenuPublik; sub: SubMenuPublik };
+  | { kind: "edit-submenu"; parentMenu: ItemMenuPublik; sub: SubMenuPublik }
+  | { kind: "create-subsubmenu"; parentMenu: ItemMenuPublik; parentSub: SubMenuPublik }
+  | {
+      kind: "edit-subsubmenu";
+      parentMenu: ItemMenuPublik;
+      parentSub: SubMenuPublik;
+      subsub: SubSubMenuPublik;
+    };
 function formatWaktuSekarang(): string {
   const now = new Date();
   const bulan = [
@@ -137,6 +145,7 @@ export default function NavigasiPublikAdmin() {
   const [dragItem, setDragItem] = useState<
     | { type: "menu"; index: number }
     | { type: "sub"; parentId: string; index: number }
+    | { type: "subsub"; parentMenuId: string; parentSubId: string; index: number }
     | null
   >(null);
 
@@ -195,25 +204,50 @@ export default function NavigasiPublikAdmin() {
 
   const bukaModalEditSubmenu = (parentMenu: ItemMenuPublik, sub: SubMenuPublik) => {
     setFLabel(sub.label);
-    setFMemilikiSubmenu(false);
+    setFMemilikiSubmenu(Boolean(sub.memiliki_submenu) || (sub.children?.length ?? 0) > 0);
     setFTipeLink(sub.tipe_link || "internal");
     setFUrl(sub.url || "");
     setFAktif(sub.aktif);
     setModal({ kind: "edit-submenu", parentMenu, sub });
   };
 
+  const bukaModalTambahSubSubmenu = (
+    parentMenu: ItemMenuPublik,
+    parentSub: SubMenuPublik
+  ) => {
+    setFLabel("");
+    setFMemilikiSubmenu(false);
+    setFTipeLink("internal");
+    setFUrl("");
+    setFAktif(true);
+    setModal({ kind: "create-subsubmenu", parentMenu, parentSub });
+  };
+
+  const bukaModalEditSubSubmenu = (
+    parentMenu: ItemMenuPublik,
+    parentSub: SubMenuPublik,
+    subsub: SubSubMenuPublik
+  ) => {
+    setFLabel(subsub.label);
+    setFMemilikiSubmenu(false);
+    setFTipeLink(subsub.tipe_link || "internal");
+    setFUrl(subsub.url || "");
+    setFAktif(subsub.aktif);
+    setModal({ kind: "edit-subsubmenu", parentMenu, parentSub, subsub });
+  };
+
   const simpanModal = (e: FormEvent) => {
     e.preventDefault();
     if (!fLabel.trim()) return;
 
-    const isSubmenuForm =
-      modal.kind === "create-submenu" || modal.kind === "edit-submenu";
-    const needLink = isSubmenuForm || !fMemilikiSubmenu;
+    const isSubSubmenuForm =
+      modal.kind === "create-subsubmenu" || modal.kind === "edit-subsubmenu";
+    const needLink = isSubSubmenuForm || !fMemilikiSubmenu;
     if (needLink && !fUrl.trim()) return;
 
     const pembuat = pengguna?.nama || pengguna?.email || "admin";
     const waktu = formatWaktuSekarang();
-    const cleanedUrl = needLink ? fUrl.trim() : "";
+    const cleanedUrl = needLink ? fUrl.trim() : fUrl.trim();
 
     if (modal.kind === "create-menu") {
       const baru: ItemMenuPublik = {
@@ -250,12 +284,14 @@ export default function NavigasiPublikAdmin() {
       const subBaru: SubMenuPublik = {
         id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         label: fLabel.trim(),
+        memiliki_submenu: fMemilikiSubmenu,
         tipe_link: fTipeLink,
         url: cleanedUrl,
         aktif: fAktif,
         buka_tab_baru: fTipeLink === "external",
         dibuat_oleh: pembuat,
         dibuat_pada: waktu,
+        children: [],
       };
       setForm((prev) => ({
         ...prev,
@@ -281,10 +317,71 @@ export default function NavigasiPublikAdmin() {
                   ? {
                     ...s,
                     label: fLabel.trim(),
+                    memiliki_submenu: fMemilikiSubmenu,
                     tipe_link: fTipeLink,
                     url: cleanedUrl,
                     aktif: fAktif,
                     buka_tab_baru: fTipeLink === "external",
+                  }
+                  : s
+              ),
+            }
+            : m
+        ),
+      }));
+    } else if (modal.kind === "create-subsubmenu") {
+      const subSubBaru: SubSubMenuPublik = {
+        id: `subsub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        label: fLabel.trim(),
+        tipe_link: fTipeLink,
+        url: cleanedUrl,
+        aktif: fAktif,
+        buka_tab_baru: fTipeLink === "external",
+        dibuat_oleh: pembuat,
+        dibuat_pada: waktu,
+      };
+      setForm((prev) => ({
+        ...prev,
+        menu_items: prev.menu_items.map((m) =>
+          m.id === modal.parentMenu.id
+            ? {
+              ...m,
+              children: m.children.map((s) =>
+                s.id === modal.parentSub.id
+                  ? {
+                    ...s,
+                    memiliki_submenu: true,
+                    children: [...(s.children ?? []), subSubBaru],
+                  }
+                  : s
+              ),
+            }
+            : m
+        ),
+      }));
+    } else if (modal.kind === "edit-subsubmenu") {
+      setForm((prev) => ({
+        ...prev,
+        menu_items: prev.menu_items.map((m) =>
+          m.id === modal.parentMenu.id
+            ? {
+              ...m,
+              children: m.children.map((s) =>
+                s.id === modal.parentSub.id
+                  ? {
+                    ...s,
+                    children: (s.children ?? []).map((ss) =>
+                      ss.id === modal.subsub.id
+                        ? {
+                          ...ss,
+                          label: fLabel.trim(),
+                          tipe_link: fTipeLink,
+                          url: cleanedUrl,
+                          aktif: fAktif,
+                          buka_tab_baru: fTipeLink === "external",
+                        }
+                        : ss
+                    ),
                   }
                   : s
               ),
@@ -310,6 +407,27 @@ export default function NavigasiPublikAdmin() {
       menu_items: prev.menu_items.map((m) =>
         m.id === parentId
           ? { ...m, children: m.children.filter((s) => s.id !== subId) }
+          : m
+      ),
+    }));
+  };
+
+  const hapusSubSubmenu = (parentMenuId: string, parentSubId: string, subsubId: string) => {
+    setForm((prev) => ({
+      ...prev,
+      menu_items: prev.menu_items.map((m) =>
+        m.id === parentMenuId
+          ? {
+            ...m,
+            children: m.children.map((s) =>
+              s.id === parentSubId
+                ? {
+                  ...s,
+                  children: (s.children ?? []).filter((ss) => ss.id !== subsubId),
+                }
+                : s
+            ),
+          }
           : m
       ),
     }));
@@ -354,6 +472,41 @@ export default function NavigasiPublikAdmin() {
     setDragItem(null);
   };
 
+  // Reorder Sub-Submenu di dalam Submenu yang sama
+  const handleDropSubSubmenu = (
+    parentMenuId: string,
+    parentSubId: string,
+    targetIndex: number
+  ) => {
+    if (
+      !dragItem ||
+      dragItem.type !== "subsub" ||
+      dragItem.parentMenuId !== parentMenuId ||
+      dragItem.parentSubId !== parentSubId ||
+      dragItem.index === targetIndex
+    ) {
+      setDragItem(null);
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      menu_items: prev.menu_items.map((m) => {
+        if (m.id !== parentMenuId) return m;
+        return {
+          ...m,
+          children: m.children.map((s) => {
+            if (s.id !== parentSubId) return s;
+            const list = [...(s.children ?? [])];
+            const [moved] = list.splice(dragItem.index, 1);
+            list.splice(targetIndex, 0, moved);
+            return { ...s, children: list };
+          }),
+        };
+      }),
+    }));
+    setDragItem(null);
+  };
+
   const handleSimpanSemua = async (e: FormEvent) => {
     e.preventDefault();
     try {
@@ -374,8 +527,8 @@ export default function NavigasiPublikAdmin() {
     }
   };
 
-  const isSubmenuModal =
-    modal.kind === "create-submenu" || modal.kind === "edit-submenu";
+  const isSubSubmenuModal =
+    modal.kind === "create-subsubmenu" || modal.kind === "edit-subsubmenu";
 
   return (
     <TataLetakDashboard
@@ -604,68 +757,157 @@ export default function NavigasiPublikAdmin() {
 
                           {/* Baris Sub Menu (Menjorok ke kanan di bawah menu induk) */}
                           {menu.children.map((sub, sIdx) => (
-                            <tr
-                              key={sub.id}
-                              draggable
-                              onDragStart={() =>
-                                setDragItem({ type: "sub", parentId: menu.id, index: sIdx })
-                              }
-                              onDragOver={(e) => e.preventDefault()}
-                              onDrop={() => handleDropSubmenu(menu.id, sIdx)}
-                              className="bg-slate-50/40 hover:bg-slate-50 transition-colors"
-                            >
-                              <td className="px-4 py-3 text-slate-400">
-                                <span
-                                  title="Seret untuk mengubah urutan sub menu"
-                                  className="inline-flex cursor-grab items-center justify-center rounded p-1 hover:bg-slate-200/70 active:cursor-grabbing"
-                                >
-                                  <Move className="h-4 w-4" />
-                                </span>
-                              </td>
-                              <td className="py-3 pr-4 pl-11">
-                                <div className="font-medium text-slate-800">{sub.label}</div>
-                                <div className="text-[11px] text-slate-400">
-                                  [{sub.tipe_link === "external" ? "External" : "Internal"}]{" "}
-                                  {sub.url}
-                                </div>
-                              </td>
-                              <td className="px-4 py-3">
-                                <span
-                                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${sub.aktif
-                                    ? "bg-emerald-50 text-emerald-700"
-                                    : "bg-slate-100 text-slate-500"
-                                    }`}
-                                >
-                                  {sub.aktif ? "Aktif" : "Nonaktif"}
-                                </span>
-                              </td>
-                              <td className="px-4 py-3 text-xs text-slate-600">
-                                {sub.dibuat_oleh || "admin"}
-                              </td>
-                              <td className="px-4 py-3 text-xs text-slate-600">
-                                {sub.dibuat_pada || "-"}
-                              </td>
-                              <td className="px-4 py-3">
-                                <div className="flex items-center justify-end gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => bukaModalEditSubmenu(menu, sub)}
-                                    title="Ubah Sub Menu"
-                                    className="rounded p-1.5 text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                            <>
+                              <tr
+                                key={sub.id}
+                                draggable
+                                onDragStart={() =>
+                                  setDragItem({ type: "sub", parentId: menu.id, index: sIdx })
+                                }
+                                onDragOver={(e) => e.preventDefault()}
+                                onDrop={() => handleDropSubmenu(menu.id, sIdx)}
+                                className="bg-slate-50/40 hover:bg-slate-50 transition-colors"
+                              >
+                                <td className="px-4 py-3 text-slate-400">
+                                  <span
+                                    title="Seret untuk mengubah urutan sub menu"
+                                    className="inline-flex cursor-grab items-center justify-center rounded p-1 hover:bg-slate-200/70 active:cursor-grabbing"
                                   >
-                                    <SquarePen className="h-4 w-4" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => hapusSubmenu(menu.id, sub.id)}
-                                    title="Hapus Sub Menu"
-                                    className="rounded p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
+                                    <Move className="h-4 w-4" />
+                                  </span>
+                                </td>
+                                <td className="py-3 pr-4 pl-11">
+                                  <div className="font-medium text-slate-800">{sub.label}</div>
+                                  <div className="text-[11px] text-slate-400">
+                                    {sub.url
+                                      ? `[${sub.tipe_link === "external" ? "External" : "Internal"}] ${sub.url}`
+                                      : "[Sub-Sub Menu]"}
+                                  </div>
+                                </td>
+                                <td className="px-4 py-3">
+                                  <span
+                                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${sub.aktif
+                                      ? "bg-emerald-50 text-emerald-700"
+                                      : "bg-slate-100 text-slate-500"
+                                      }`}
                                   >
-                                    <Trash2 className="h-4 w-4" />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
+                                    {sub.aktif ? "Aktif" : "Nonaktif"}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3 text-xs text-slate-600">
+                                  {sub.dibuat_oleh || "admin"}
+                                </td>
+                                <td className="px-4 py-3 text-xs text-slate-600">
+                                  {sub.dibuat_pada || "-"}
+                                </td>
+                                <td className="px-4 py-3">
+                                  <div className="flex items-center justify-end gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => bukaModalTambahSubSubmenu(menu, sub)}
+                                      title="Tambah Sub-Sub Menu"
+                                      className="rounded p-1.5 text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                                    >
+                                      <PlusSquare className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => bukaModalEditSubmenu(menu, sub)}
+                                      title="Ubah Sub Menu"
+                                      className="rounded p-1.5 text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                                    >
+                                      <SquarePen className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => hapusSubmenu(menu.id, sub.id)}
+                                      title="Hapus Sub Menu"
+                                      className="rounded p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+
+                              {/* Baris Sub-Sub Menu (Level 3, menjorok lebih dalam) */}
+                              {(sub.children ?? []).map((subsub, ssIdx) => (
+                                <tr
+                                  key={subsub.id}
+                                  draggable
+                                  onDragStart={() =>
+                                    setDragItem({
+                                      type: "subsub",
+                                      parentMenuId: menu.id,
+                                      parentSubId: sub.id,
+                                      index: ssIdx,
+                                    })
+                                  }
+                                  onDragOver={(e) => e.preventDefault()}
+                                  onDrop={() => handleDropSubSubmenu(menu.id, sub.id, ssIdx)}
+                                  className="bg-slate-100/40 hover:bg-slate-100/70 transition-colors"
+                                >
+                                  <td className="px-4 py-2.5 text-slate-400">
+                                    <span
+                                      title="Seret untuk mengubah urutan sub-sub menu"
+                                      className="inline-flex cursor-grab items-center justify-center rounded p-1 hover:bg-slate-200/70 active:cursor-grabbing"
+                                    >
+                                      <Move className="h-3.5 w-3.5" />
+                                    </span>
+                                  </td>
+                                  <td className="py-2.5 pr-4 pl-20">
+                                    <div className="flex items-center gap-1.5 font-medium text-slate-700">
+                                      <span className="text-slate-400">↳</span>
+                                      <span>{subsub.label}</span>
+                                    </div>
+                                    <div className="text-[11px] text-slate-400 pl-4">
+                                      [{subsub.tipe_link === "external" ? "External" : "Internal"}]{" "}
+                                      {subsub.url}
+                                    </div>
+                                  </td>
+                                  <td className="px-4 py-2.5">
+                                    <span
+                                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${subsub.aktif
+                                        ? "bg-emerald-50 text-emerald-700"
+                                        : "bg-slate-100 text-slate-500"
+                                        }`}
+                                    >
+                                      {subsub.aktif ? "Aktif" : "Nonaktif"}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-2.5 text-xs text-slate-600">
+                                    {subsub.dibuat_oleh || "admin"}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-xs text-slate-600">
+                                    {subsub.dibuat_pada || "-"}
+                                  </td>
+                                  <td className="px-4 py-2.5">
+                                    <div className="flex items-center justify-end gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          bukaModalEditSubSubmenu(menu, sub, subsub)
+                                        }
+                                        title="Ubah Sub-Sub Menu"
+                                        className="rounded p-1.5 text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                                      >
+                                        <SquarePen className="h-4 w-4" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          hapusSubSubmenu(menu.id, sub.id, subsub.id)
+                                        }
+                                        title="Hapus Sub-Sub Menu"
+                                        className="rounded p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </>
                           ))}
                         </>
                       );
@@ -879,6 +1121,10 @@ export default function NavigasiPublikAdmin() {
                     `Buat Sub Menu — ${modal.parentMenu.label}`}
                   {modal.kind === "edit-submenu" &&
                     `Ubah Sub Menu — ${modal.parentMenu.label}`}
+                  {modal.kind === "create-subsubmenu" &&
+                    `Buat Sub-Sub Menu — ${modal.parentSub.label}`}
+                  {modal.kind === "edit-subsubmenu" &&
+                    `Ubah Sub-Sub Menu — ${modal.parentSub.label}`}
                 </h3>
               </div>
               <button
@@ -907,8 +1153,8 @@ export default function NavigasiPublikAdmin() {
               </div>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {/* Pilihan Memiliki Sub Menu? (Hanya untuk Menu Utama) */}
-                {!isSubmenuModal && (
+                {/* Pilihan Memiliki Sub Menu? (Untuk Menu Utama & Sub Menu) */}
+                {!isSubSubmenuModal && (
                   <div>
                     <label className="mb-2 block text-xs font-semibold text-slate-700">
                       Memiliki Sub Menu? <span className="text-red-600">*</span>
@@ -939,8 +1185,8 @@ export default function NavigasiPublikAdmin() {
                 )}
 
                 {/* Form Link Internal / External (Muncul jika bukan parent dropdown) */}
-                {(isSubmenuModal || !fMemilikiSubmenu) && (
-                  <div className={isSubmenuModal ? "sm:col-span-2" : ""}>
+                {(isSubSubmenuModal || !fMemilikiSubmenu) && (
+                  <div className={isSubSubmenuModal ? "sm:col-span-2" : ""}>
                     <label className="mb-2 block text-xs font-semibold text-slate-700">
                       Link <span className="text-red-600">*</span>
                     </label>
@@ -1017,6 +1263,8 @@ export default function NavigasiPublikAdmin() {
                     {modal.kind === "edit-menu" && "Simpan Perubahan"}
                     {modal.kind === "create-submenu" && "Buat Sub Menu Baru"}
                     {modal.kind === "edit-submenu" && "Simpan Perubahan"}
+                    {modal.kind === "create-subsubmenu" && "Buat Sub-Sub Menu Baru"}
+                    {modal.kind === "edit-subsubmenu" && "Simpan Perubahan"}
                   </span>
                 </button>
               </div>

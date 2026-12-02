@@ -33,6 +33,13 @@ class PengaturanNavigasiController extends Controller
             ->map(function ($item) {
                 $children = collect($item['children'] ?? [])
                     ->filter(fn ($sub) => !empty($sub['aktif']))
+                    ->map(function ($sub) {
+                        $sub['children'] = collect($sub['children'] ?? [])
+                            ->filter(fn ($subsub) => !empty($subsub['aktif']))
+                            ->values()
+                            ->all();
+                        return $sub;
+                    })
                     ->values()
                     ->all();
                 $item['children'] = $children;
@@ -81,12 +88,22 @@ class PengaturanNavigasiController extends Controller
             'menu_items.*.children' => ['nullable', 'array'],
             'menu_items.*.children.*.id' => ['required', 'string', 'max:100'],
             'menu_items.*.children.*.label' => ['required', 'string', 'max:100'],
+            'menu_items.*.children.*.memiliki_submenu' => ['boolean'],
             'menu_items.*.children.*.tipe_link' => ['nullable', 'string', 'in:internal,external'],
-            'menu_items.*.children.*.url' => ['required', 'string', 'max:255'],
+            'menu_items.*.children.*.url' => ['nullable', 'string', 'max:255'],
             'menu_items.*.children.*.aktif' => ['required', 'boolean'],
             'menu_items.*.children.*.buka_tab_baru' => ['boolean'],
             'menu_items.*.children.*.dibuat_oleh' => ['nullable', 'string', 'max:100'],
             'menu_items.*.children.*.dibuat_pada' => ['nullable', 'string', 'max:100'],
+            'menu_items.*.children.*.children' => ['nullable', 'array'],
+            'menu_items.*.children.*.children.*.id' => ['required', 'string', 'max:100'],
+            'menu_items.*.children.*.children.*.label' => ['required', 'string', 'max:100'],
+            'menu_items.*.children.*.children.*.tipe_link' => ['nullable', 'string', 'in:internal,external'],
+            'menu_items.*.children.*.children.*.url' => ['required', 'string', 'max:255'],
+            'menu_items.*.children.*.children.*.aktif' => ['required', 'boolean'],
+            'menu_items.*.children.*.children.*.buka_tab_baru' => ['boolean'],
+            'menu_items.*.children.*.children.*.dibuat_oleh' => ['nullable', 'string', 'max:100'],
+            'menu_items.*.children.*.children.*.dibuat_pada' => ['nullable', 'string', 'max:100'],
             'footer_deskripsi' => ['nullable', 'string', 'max:500'],
             'footer_hak_cipta' => ['required', 'string', 'max:200'],
         ]);

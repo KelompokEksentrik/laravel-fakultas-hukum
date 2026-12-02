@@ -1,4 +1,4 @@
-export interface SubMenuPublik {
+export interface SubSubMenuPublik {
     id: string;
     label: string;
     tipe_link: "internal" | "external";
@@ -7,6 +7,19 @@ export interface SubMenuPublik {
     buka_tab_baru?: boolean;
     dibuat_oleh?: string;
     dibuat_pada?: string;
+}
+
+export interface SubMenuPublik {
+    id: string;
+    label: string;
+    memiliki_submenu?: boolean;
+    tipe_link: "internal" | "external";
+    url: string;
+    aktif: boolean;
+    buka_tab_baru?: boolean;
+    dibuat_oleh?: string;
+    dibuat_pada?: string;
+    children?: SubSubMenuPublik[];
 }
 
 export interface ItemMenuPublik {

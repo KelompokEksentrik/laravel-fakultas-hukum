@@ -4,6 +4,7 @@ import {
     Award,
     Building2,
     ChevronDown,
+    ChevronRight,
     ChevronUp,
     FileSearch,
     FileText,
@@ -22,6 +23,7 @@ import {
     type ItemMenuPublik,
     type PengaturanNavigasiData,
     type SubMenuPublik,
+    type SubSubMenuPublik,
 } from "../service/navigasiApi";
 
 interface NavbarPublicProps {
@@ -50,8 +52,10 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
     const { pathname } = useLocation();
     const [config, setConfig] = useState<PengaturanNavigasiData>(DEFAULT_NAVIGASI);
     const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+    const [activeSubmenuId, setActiveSubmenuId] = useState<string | null>(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openMobileSubId, setOpenMobileSubId] = useState<string | null>(null);
+    const [openMobileSubSubId, setOpenMobileSubSubId] = useState<string | null>(null);
     const [bahasa, setBahasa] = useState<"id" | "en">("id");
     const [isScrolled, setIsScrolled] = useState(false);
     const navWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -486,8 +490,52 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                         </button>
                                                         {isSubOpen && (
                                                             <div className="pb-3 pl-11 pr-1 space-y-1">
-                                                                {activeChildren.map((sub) =>
-                                                                    renderTargetLink(
+                                                                {activeChildren.map((sub) => {
+                                                                    const activeSubChildren = (sub.children || []).filter(
+                                                                        (ss) => ss.aktif
+                                                                    );
+                                                                    const hasSubSub = activeSubChildren.length > 0;
+                                                                    const isSubSubOpen = openMobileSubSubId === sub.id;
+
+                                                                    if (hasSubSub) {
+                                                                        return (
+                                                                            <div key={sub.id} className="space-y-1">
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() =>
+                                                                                        setOpenMobileSubSubId((prev) =>
+                                                                                            prev === sub.id ? null : sub.id
+                                                                                        )
+                                                                                    }
+                                                                                    className="flex w-full items-center justify-between rounded px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-white/90 hover:bg-[#0b2559] hover:text-white transition-colors cursor-pointer"
+                                                                                >
+                                                                                    <span className="truncate">{sub.label}</span>
+                                                                                    <ChevronUp
+                                                                                        className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                                                                                            isSubSubOpen ? "rotate-180" : ""
+                                                                                        }`}
+                                                                                    />
+                                                                                </button>
+                                                                                {isSubSubOpen && (
+                                                                                    <div className="pl-3 space-y-1 border-l border-white/20 ml-2">
+                                                                                        {activeSubChildren.map((subsub: SubSubMenuPublik) =>
+                                                                                            renderTargetLink(
+                                                                                                subsub,
+                                                                                                `block rounded px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+                                                                                                    pathname === subsub.url
+                                                                                                        ? "bg-[#0b2559] text-white"
+                                                                                                        : "text-white/85 hover:bg-[#0b2559] hover:text-white"
+                                                                                                }`,
+                                                                                                () => setMobileMenuOpen(false)
+                                                                                            )
+                                                                                        )}
+                                                                                    </div>
+                                                                                )}
+                                                                            </div>
+                                                                        );
+                                                                    }
+
+                                                                    return renderTargetLink(
                                                                         sub,
                                                                         `block rounded px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
                                                                             pathname === sub.url
@@ -495,8 +543,8 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                                                 : "text-white/90 hover:bg-[#0b2559] hover:text-white"
                                                                         }`,
                                                                         () => setMobileMenuOpen(false)
-                                                                    )
-                                                                )}
+                                                                    );
+                                                                })}
                                                             </div>
                                                         )}
                                                     </div>
@@ -528,38 +576,119 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                     </div>
 
                     {/* Panel Submenu Terpisah di Bawah Garis Kuning */}
-                    {activeDropdownMenu && (
-                        <div
-                            className={`hidden md:block absolute left-0 right-0 top-full w-full shadow-lg transition-colors duration-200 ${isScrolled
-                                ? "bg-white text-[#222222]"
-                                : "bg-slate-500/45 text-white backdrop-blur-md"
-                                }`}
-                        >
-                            <div className="container mx-auto px-4 lg:px-6 py-6">
-                                <ul className="space-y-1 w-full max-w-[340px] md:ml-16">
-                                    {(activeDropdownMenu.children || [])
-                                        .filter((sub) => sub.aktif)
-                                        .map((sub: SubMenuPublik) => {
-                                            const isSubActive = pathname === sub.url;
-                                            return (
-                                                <li key={sub.id}>
-                                                    {renderTargetLink(
-                                                        sub,
-                                                        `block w-full px-5 py-2.5 text-xs lg:text-sm font-semibold uppercase tracking-wide transition-colors ${isSubActive
-                                                            ? "bg-[#0b2559] text-white"
-                                                            : isScrolled
-                                                                ? "text-[#222222] hover:bg-[#0b2559] hover:text-white"
-                                                                : "text-white hover:bg-[#0b2559] hover:text-white"
-                                                        }`,
-                                                        () => setOpenDropdownId(null)
-                                                    )}
-                                                </li>
-                                            );
-                                        })}
-                                </ul>
+                    {activeDropdownMenu && (() => {
+                        const activeSubs = (activeDropdownMenu.children || []).filter((sub) => sub.aktif);
+                        const activeSubMenu = activeSubs.find(
+                            (sub) =>
+                                sub.id === activeSubmenuId &&
+                                (sub.children || []).some((ss) => ss.aktif)
+                        );
+                        const activeSubSubList = (activeSubMenu?.children || []).filter(
+                            (ss) => ss.aktif
+                        );
+
+                        return (
+                            <div
+                                className={`hidden md:block absolute left-0 right-0 top-full w-full max-h-[calc(100vh-115px)] overflow-y-auto shadow-lg transition-colors duration-200 ${isScrolled
+                                    ? "bg-white text-[#222222]"
+                                    : "bg-slate-500/45 text-white backdrop-blur-md"
+                                    }`}
+                            >
+                                <div className="container mx-auto px-4 lg:px-6 py-6">
+                                    <div className="flex flex-col md:flex-row md:items-start gap-6 md:ml-16">
+                                        <ul className="space-y-1 w-full max-w-[340px] shrink-0">
+                                            {activeSubs.map((sub: SubMenuPublik) => {
+                                                const subChildren = (sub.children || []).filter((ss) => ss.aktif);
+                                                const hasSubSub = subChildren.length > 0;
+                                                const isSubActive =
+                                                    pathname === sub.url ||
+                                                    subChildren.some((ss) => pathname === ss.url) ||
+                                                    activeSubmenuId === sub.id;
+
+                                                if (hasSubSub) {
+                                                    return (
+                                                        <li
+                                                            key={sub.id}
+                                                            onMouseEnter={() => setActiveSubmenuId(sub.id)}
+                                                        >
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setActiveSubmenuId((prev) =>
+                                                                        prev === sub.id ? null : sub.id
+                                                                    )
+                                                                }
+                                                                className={`flex w-full items-center justify-between px-5 py-2.5 text-left text-xs lg:text-sm font-semibold uppercase tracking-wide transition-colors cursor-pointer ${isSubActive
+                                                                    ? "bg-[#0b2559] text-white"
+                                                                    : isScrolled
+                                                                        ? "text-[#222222] hover:bg-[#0b2559] hover:text-white"
+                                                                        : "text-white hover:bg-[#0b2559] hover:text-white"
+                                                                    }`}
+                                                            >
+                                                                <span>{sub.label}</span>
+                                                                <ChevronRight className="w-4 h-4 shrink-0" />
+                                                            </button>
+                                                        </li>
+                                                    );
+                                                }
+
+                                                return (
+                                                    <li
+                                                        key={sub.id}
+                                                        onMouseEnter={() => setActiveSubmenuId(null)}
+                                                    >
+                                                        {renderTargetLink(
+                                                            sub,
+                                                            `block w-full px-5 py-2.5 text-xs lg:text-sm font-semibold uppercase tracking-wide transition-colors ${isSubActive
+                                                                ? "bg-[#0b2559] text-white"
+                                                                : isScrolled
+                                                                    ? "text-[#222222] hover:bg-[#0b2559] hover:text-white"
+                                                                    : "text-white hover:bg-[#0b2559] hover:text-white"
+                                                            }`,
+                                                            () => {
+                                                                setOpenDropdownId(null);
+                                                                setActiveSubmenuId(null);
+                                                            }
+                                                        )}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+
+                                        {activeSubSubList.length > 0 && (
+                                            <ul
+                                                className={`space-y-1 w-full max-w-[340px] shrink-0 border-l pl-6 ${isScrolled
+                                                    ? "border-slate-200"
+                                                    : "border-white/25"
+                                                    }`}
+                                            >
+                                                {activeSubSubList.map((subsub: SubSubMenuPublik) => {
+                                                    const isSubSubActive = pathname === subsub.url;
+                                                    return (
+                                                        <li key={subsub.id}>
+                                                            {renderTargetLink(
+                                                                subsub,
+                                                                `block w-full px-5 py-2.5 text-xs lg:text-sm font-semibold uppercase tracking-wide transition-colors ${isSubSubActive
+                                                                    ? "bg-[#0b2559] text-white"
+                                                                    : isScrolled
+                                                                        ? "text-[#222222] hover:bg-[#0b2559] hover:text-white"
+                                                                        : "text-white hover:bg-[#0b2559] hover:text-white"
+                                                                }`,
+                                                                () => {
+                                                                    setOpenDropdownId(null);
+                                                                    setActiveSubmenuId(null);
+                                                                }
+                                                            )}
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        );
+                    })()}
                 </div>
             )}
 

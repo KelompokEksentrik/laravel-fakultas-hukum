@@ -453,7 +453,7 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                 }`}
                         >
                             <div className="container mx-auto px-4 lg:px-6 py-6">
-                                <ul className="space-y-1">
+                                <ul className="space-y-1 w-full max-w-[340px] md:ml-16">
                                     {(activeDropdownMenu.children || [])
                                         .filter((sub) => sub.aktif)
                                         .map((sub: SubMenuPublik) => {
@@ -462,11 +462,11 @@ export default function NavbarPublic({ children }: NavbarPublicProps) {
                                                 <li key={sub.id}>
                                                     {renderTargetLink(
                                                         sub,
-                                                        `block w-full px-6 py-2.5 text-xs lg:text-sm font-semibold uppercase tracking-wide transition-colors ${isSubActive
-                                                            ? "bg-amber-400/80 text-[#222222]"
+                                                        `block w-full px-5 py-2.5 text-xs lg:text-sm font-semibold uppercase tracking-wide transition-colors ${isSubActive
+                                                            ? "bg-[#0b2559] text-white"
                                                             : isScrolled
-                                                                ? "text-[#222222] hover:bg-amber-400 hover:text-[#222222]"
-                                                                : "text-white hover:bg-amber-400/80 hover:text-[#222222]"
+                                                                ? "text-[#222222] hover:bg-[#0b2559] hover:text-white"
+                                                                : "text-white hover:bg-[#0b2559] hover:text-white"
                                                         }`,
                                                         () => setOpenDropdownId(null)
                                                     )}

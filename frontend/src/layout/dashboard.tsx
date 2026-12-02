@@ -26,6 +26,7 @@ const menuNavigasi = [
     { label: 'Kurikulum', ke: '/dashboard/kurikulum', ikon: BookOpen, akhir: false },
     { label: 'Kalender Akademik', ke: '/dashboard/kalender-akademik', ikon: CalendarDays, akhir: false },
     { label: 'Navbar & Footer', ke: '/dashboard/navigasi', ikon: PanelTop, akhir: false },
+    {label: 'Rektorat', ke: '/dashboard/rektorat', ikon: Scale, akhir: false },
 ];
 
 export default function TataLetakDashboard({

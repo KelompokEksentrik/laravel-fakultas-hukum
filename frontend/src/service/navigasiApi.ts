@@ -208,19 +208,42 @@ function normalizeMenuItems(raw: any[]): ItemMenuPublik[] {
     if (!Array.isArray(raw)) return [];
     return raw.map((item) => {
         const children: SubMenuPublik[] = Array.isArray(item.children)
-            ? item.children.map((sub: any) => ({
-                id: String(sub.id ?? Date.now()),
-                label: String(sub.label ?? ""),
-                tipe_link:
-                    sub.tipe_link === "external" || /^https?:\/\//i.test(String(sub.url ?? ""))
-                        ? "external"
-                        : "internal",
-                url: String(sub.url ?? ""),
-                aktif: Boolean(sub.aktif),
-                buka_tab_baru: Boolean(sub.buka_tab_baru),
-                dibuat_oleh: sub.dibuat_oleh || "admin",
-                dibuat_pada: sub.dibuat_pada || "-",
-            }))
+            ? item.children.map((sub: any) => {
+                const subChildren: SubSubMenuPublik[] = Array.isArray(sub.children)
+                    ? sub.children.map((ss: any) => ({
+                        id: String(ss.id ?? Date.now()),
+                        label: String(ss.label ?? ""),
+                        tipe_link:
+                            ss.tipe_link === "external" || /^https?:\/\//i.test(String(ss.url ?? ""))
+                                ? "external"
+                                : "internal",
+                        url: String(ss.url ?? ""),
+                        aktif: Boolean(ss.aktif),
+                        buka_tab_baru: Boolean(ss.buka_tab_baru),
+                        dibuat_oleh: ss.dibuat_oleh || "admin",
+                        dibuat_pada: ss.dibuat_pada || "-",
+                    }))
+                    : [];
+
+                return {
+                    id: String(sub.id ?? Date.now()),
+                    label: String(sub.label ?? ""),
+                    memiliki_submenu:
+                        typeof sub.memiliki_submenu === "boolean"
+                            ? sub.memiliki_submenu
+                            : subChildren.length > 0,
+                    tipe_link:
+                        sub.tipe_link === "external" || /^https?:\/\//i.test(String(sub.url ?? ""))
+                            ? "external"
+                            : "internal",
+                    url: String(sub.url ?? ""),
+                    aktif: Boolean(sub.aktif),
+                    buka_tab_baru: Boolean(sub.buka_tab_baru),
+                    dibuat_oleh: sub.dibuat_oleh || "admin",
+                    dibuat_pada: sub.dibuat_pada || "-",
+                    children: subChildren,
+                };
+            })
             : [];
 
         const hasSub =

@@ -43,7 +43,9 @@ export default function TataLetakDashboard({
         ? '/dosen'
         : pathname.startsWith('/dashboard/kurikulum')
             ? '/peta-kurikulum'
-            : '/';
+            : pathname.startsWith('/dashboard/rektorat')
+                ? '/rektorat'
+                : '/';
 
     const tanganiKeluar = async () => {
         await keluar();

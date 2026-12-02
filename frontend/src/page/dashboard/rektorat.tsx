@@ -148,10 +148,12 @@ export default function RektoratAdmin() {
             setPesan(null);
             const disimpan = await rektoratApi.updateAdmin(form);
             setForm(disimpan);
+            const msg = "Perubahan data Pimpinan Yayasan & Rektorat berhasil disimpan.";
             setPesan({
                 type: "success",
-                text: "Perubahan data Pimpinan Yayasan & Rektorat berhasil disimpan.",
+                text: msg,
             });
+            window.alert(msg);
         } catch (err) {
             setPesan({
                 type: "error",

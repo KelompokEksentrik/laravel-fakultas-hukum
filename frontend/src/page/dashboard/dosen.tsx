@@ -216,9 +216,11 @@ export default function ManajemenDosen() {
             const json = await res.json();
             if (!res.ok) throw new Error(json.pesan || 'Gagal menyimpan data dosen.');
 
-            setPesanSukses(json.pesan || 'Data dosen tersimpan.');
+            const pesanBerhasil = json.pesan || 'Data dosen tersimpan.';
+            setPesanSukses(pesanBerhasil);
             setModalTerbuka(false);
             void muatDataDosen(halaman, perHalaman, kataKunci);
+            window.alert(pesanBerhasil);
         } catch (err: any) {
             setPesanError(err.message || 'Gagal menyimpan data.');
         } finally {
@@ -276,9 +278,11 @@ export default function ManajemenDosen() {
             const json = await res.json();
             if (!res.ok) throw new Error(json.pesan || 'Gagal mengimpor file CSV.');
 
-            setPesanSukses(json.pesan);
+            const pesanImpor = json.pesan || 'Data dosen berhasil diimpor.';
+            setPesanSukses(pesanImpor);
             setHalaman(1);
             void muatDataDosen(1, perHalaman, kataKunci);
+            window.alert(pesanImpor);
         } catch (err: any) {
             setPesanError(err.message || 'Terjadi kesalahan saat impor CSV.');
         } finally {

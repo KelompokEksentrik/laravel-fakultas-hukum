@@ -360,7 +360,9 @@ export default function NavigasiPublikAdmin() {
       setPesan(null);
       const disimpan = await navigasiApi.updateAdmin(form);
       setForm(disimpan);
-      setPesan({ type: "success", text: "Pengaturan Navbar & Footer publik berhasil disimpan." });
+      const msg = "Pengaturan Navbar & Footer publik berhasil disimpan.";
+      setPesan({ type: "success", text: msg });
+      window.alert(msg);
     } catch (err) {
       setPesan({
         type: "error",

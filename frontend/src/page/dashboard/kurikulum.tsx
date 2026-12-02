@@ -131,11 +131,15 @@ export default function KurikulumAdmin() {
             if (editingProfilId) {
                 await kurikulumApi.updateProfil(editingProfilId, payload);
                 await loadData(editingProfilId);
-                setFeedback({ type: "success", text: "Profil lulusan diperbarui." });
+                const msg = "Profil lulusan diperbarui.";
+                setFeedback({ type: "success", text: msg });
+                window.alert(msg);
             } else {
                 const created = await kurikulumApi.createProfil(payload);
                 await loadData(created.id);
-                setFeedback({ type: "success", text: "Profil lulusan ditambahkan." });
+                const msg = "Profil lulusan ditambahkan.";
+                setFeedback({ type: "success", text: msg });
+                window.alert(msg);
             }
             resetProfilForm();
         } catch (err) {
@@ -194,10 +198,14 @@ export default function KurikulumAdmin() {
 
             if (editingCplId) {
                 await kurikulumApi.updateCpl(activeProfil.id, editingCplId, payload);
-                setFeedback({ type: "success", text: "CPL diperbarui." });
+                const msg = "CPL diperbarui.";
+                setFeedback({ type: "success", text: msg });
+                window.alert(msg);
             } else {
                 await kurikulumApi.createCpl(activeProfil.id, payload);
-                setFeedback({ type: "success", text: "CPL ditambahkan." });
+                const msg = "CPL ditambahkan.";
+                setFeedback({ type: "success", text: msg });
+                window.alert(msg);
             }
             resetCplForm();
             await loadData(activeProfil.id);
@@ -261,10 +269,14 @@ export default function KurikulumAdmin() {
 
             if (editingMkId) {
                 await kurikulumApi.updateMataKuliah(activeProfil.id, editingMkId, payload);
-                setFeedback({ type: "success", text: "Mata kuliah diperbarui." });
+                const msg = "Mata kuliah diperbarui.";
+                setFeedback({ type: "success", text: msg });
+                window.alert(msg);
             } else {
                 await kurikulumApi.createMataKuliah(activeProfil.id, payload);
-                setFeedback({ type: "success", text: "Mata kuliah ditambahkan." });
+                const msg = "Mata kuliah ditambahkan.";
+                setFeedback({ type: "success", text: msg });
+                window.alert(msg);
             }
             resetMkForm();
             await loadData(activeProfil.id);
@@ -304,10 +316,12 @@ export default function KurikulumAdmin() {
             setOfflineMode(false);
             setProfils(seeded);
             if (seeded.length > 0) setSelectedProfilId(seeded[0].id);
+            const msg = "Data awal Peta Kurikulum OBE (5 Profil) berhasil dimuat.";
             setFeedback({
                 type: "success",
-                text: "Data awal Peta Kurikulum OBE (5 Profil) berhasil dimuat.",
+                text: msg,
             });
+            window.alert(msg);
         } catch (err) {
             setFeedback({
                 type: "error",

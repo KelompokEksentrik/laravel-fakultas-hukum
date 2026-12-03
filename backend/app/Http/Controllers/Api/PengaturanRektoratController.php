@@ -182,8 +182,8 @@ class PengaturanRektoratController extends Controller
         ]);
 
         $folder = preg_replace('/[^a-zA-Z0-9_-]/', '', $request->input('folder', 'rektorat')) ?: 'rektorat';
-        $path = $request->file('file')->store("public/{$folder}");
-        $url = url(Storage::url($path));
+        $path = $request->file('file')->store($folder, 'public');
+        $url = url(Storage::disk('public')->url($path));
 
         return response()->json([
             'success' => true,

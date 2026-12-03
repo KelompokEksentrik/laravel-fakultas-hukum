@@ -181,6 +181,7 @@ function getAuthHeaders(): Record<string, string> {
         Accept: "application/json",
     };
     const token =
+        localStorage.getItem("token_fh") ||
         localStorage.getItem("token") ||
         localStorage.getItem("auth_token") ||
         sessionStorage.getItem("token");

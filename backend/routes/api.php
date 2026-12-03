@@ -7,7 +7,6 @@ use App\Http\Controllers\Api\KurikulumController;
 use App\Http\Controllers\Api\PengaturanNavigasiController;
 use App\Http\Controllers\Api\PengaturanRektoratController;
 
-
 Route::prefix('v1')->group(function () {
     Route::post('/masuk', [AutentikasiController::class, 'masuk']);
 
@@ -21,16 +20,15 @@ Route::prefix('v1')->group(function () {
         Route::get('/profil', [AutentikasiController::class, 'profil']);
         Route::post('/keluar', [AutentikasiController::class, 'keluar']);
         Route::post('/dosen-sinkron-sort', [DosenController::class, 'sinkronSort']);
-    
-    // Manajemen Dosen
+
+        // Manajemen Dosen
         Route::get('/dosen', [DosenController::class, 'index']);
         Route::post('/dosen', [DosenController::class, 'store']);
         Route::post('/dosen/{id}', [DosenController::class, 'update']); // pakai POST agar support multipart upload foto
         Route::delete('/dosen/{id}', [DosenController::class, 'destroy']);
         Route::post('/dosen-import', [DosenController::class, 'importCsv']);
-    
 
-        //Kurikulum
+        // Kurikulum
         Route::get('/kurikulum-peta', [KurikulumController::class, 'index']);
         Route::post('/kurikulum-peta', [KurikulumController::class, 'storeProfil']);
         Route::post('/kurikulum-peta/{id}', [KurikulumController::class, 'updateProfil']);
@@ -42,14 +40,16 @@ Route::prefix('v1')->group(function () {
         Route::post('/kurikulum-peta/{id}/mata-kuliah/{mkId}', [KurikulumController::class, 'updateMataKuliah']);
         Route::delete('/kurikulum-peta/{id}/mata-kuliah/{mkId}', [KurikulumController::class, 'destroyMataKuliah']);
         Route::post('/kurikulum-peta/seed-default', [KurikulumController::class, 'seedDefault']);
+
+        // Rektorat (di dalam auth:sanctum & sesuai path API_V1_BASE)
+        Route::prefix('admin')->group(function () {
+            Route::get('/rektorat', [PengaturanRektoratController::class, 'showAdmin']);
+            Route::put('/rektorat', [PengaturanRektoratController::class, 'updateAdmin']);
+            Route::post('/upload', [PengaturanRektoratController::class, 'upload']);
         });
 
-        // Rektorat
-        Route::get('/rektorat', [PengaturanRektoratController::class, 'showAdmin']);
-        Route::put('/rektorat', [PengaturanRektoratController::class, 'updateAdmin']);
-        Route::post('/rektorat-upload', [PengaturanRektoratController::class, 'upload']);
-        
         // Navigasi
         Route::get('/navigasi-publik', [PengaturanNavigasiController::class, 'show']);
         Route::put('/navigasi-publik', [PengaturanNavigasiController::class, 'update']);
+    });
 });

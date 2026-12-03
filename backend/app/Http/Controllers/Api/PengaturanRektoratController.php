@@ -188,8 +188,18 @@ class PengaturanRektoratController extends Controller
         $namaFile = $folder . '/' . Str::uuid() . '.' . $ext;
 
         try {
-            Storage::disk('s3')->put($namaFile, file_get_contents($file->getRealPath()), 'public');
+            $uploaded = Storage::disk('s3')->put(
+                $namaFile,
+                file_get_contents($file->getRealPath()),
+                'public'
+            );
+            if (!$uploaded) {
+                throw new \RuntimeException('Gagal mengunggah ke S3.');
+            }
             $url = Storage::disk('s3')->url($namaFile);
+            if (str_contains($url, '.storage.supabase.co/storage/v1/s3/')) {
+                $url = str_replace('/storage/v1/s3/', '/storage/v1/object/public/', $url);
+            }
             $path = $namaFile;
         } catch (\Throwable $e) {
             $path = $file->store($folder, 'public');

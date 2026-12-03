@@ -21,16 +21,28 @@ export interface DataHalamanRektorat {
     items: ProfilRektorat[];
 }
 
-const API_BASE = (
-    (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || ""
-).replace(/\/+$/, "");
+const RAW_API_BASE = (
+    (import.meta as { env?: { VITE_API_BASE_URL?: string; VITE_API_URL?: string } })
+        .env?.VITE_API_BASE_URL ||
+    (import.meta as { env?: { VITE_API_BASE_URL?: string; VITE_API_URL?: string } })
+        .env?.VITE_API_URL ||
+    ""
+)
+    .trim()
+    .replace(/\/+$/, "");
 
-const STORAGE_KEY = "unpam_rektorat_data_v1";
+// Jika sudah diakhiri /api/v1 pakai langsung, jika belum tambahkan /api/v1
+const API_V1_BASE = RAW_API_BASE
+    ? RAW_API_BASE.endsWith("/api/v1")
+        ? RAW_API_BASE
+        : `${RAW_API_BASE}/api/v1`
+    : "";
+
+const API_ORIGIN = API_V1_BASE.replace(/\/api\/v1$/, "");
 
 function resolveAssetUrl(url?: string): string {
     const trimmed = (url || "").trim();
     if (!trimmed) return "";
-    // Abaikan link lama dari cms.unpam.ac.id agar tidak memblokir atau menimpa foto hasil upload
     if (trimmed.includes("cms.unpam.ac.id/storage/assets/pages/content/")) {
         return "";
     }
@@ -43,9 +55,9 @@ function resolveAssetUrl(url?: string): string {
         return trimmed;
     }
     if (trimmed.startsWith("/")) {
-        return API_BASE ? `${API_BASE}${trimmed}` : trimmed;
+        return API_ORIGIN ? `${API_ORIGIN}${trimmed}` : trimmed;
     }
-    return API_BASE ? `${API_BASE}/${trimmed}` : `/${trimmed}`;
+    return API_ORIGIN ? `${API_ORIGIN}/${trimmed}` : `/${trimmed}`;
 }
 
 export const DEFAULT_REKTORAT: DataHalamanRektorat = {
@@ -164,106 +176,96 @@ function normalisasiData(raw: unknown): DataHalamanRektorat {
     };
 }
 
-function readLocalCache(): DataHalamanRektorat | null {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        return normalisasiData(JSON.parse(raw));
-    } catch {
-        return null;
+function getAuthHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {
+        Accept: "application/json",
+    };
+    const token =
+        localStorage.getItem("token") ||
+        localStorage.getItem("auth_token") ||
+        sessionStorage.getItem("token");
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
     }
-}
-
-function writeLocalCache(data: DataHalamanRektorat): void {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-        // Abaikan jika storage penuh atau dibatasi
-    }
+    return headers;
 }
 
 export const rektoratApi = {
     async getPublik(): Promise<DataHalamanRektorat> {
-        const local = readLocalCache();
-        if (!API_BASE) return local ?? DEFAULT_REKTORAT;
+        if (!API_V1_BASE) return DEFAULT_REKTORAT;
 
-        try {
-            const res = await fetch(`${API_BASE}/api/v1/publik/rektorat`, {
-                headers: { Accept: "application/json" },
-                cache: "no-store",
-            });
-            if (!res.ok) return local ?? DEFAULT_REKTORAT;
-            const json = await res.json();
-            const normalized = normalisasiData(json.data ?? json);
-            writeLocalCache(normalized);
-            return normalized;
-        } catch {
-            return local ?? DEFAULT_REKTORAT;
+        const res = await fetch(`${API_V1_BASE}/publik/rektorat`, {
+            headers: { Accept: "application/json" },
+            cache: "no-store",
+        });
+        if (!res.ok) {
+            throw new Error(`Gagal memuat data rektorat publik (${res.status}).`);
         }
+        const json = await res.json();
+        return normalisasiData(json.data ?? json);
     },
 
     async getAdmin(): Promise<DataHalamanRektorat> {
-        const local = readLocalCache();
-        if (!API_BASE) return local ?? DEFAULT_REKTORAT;
+        if (!API_V1_BASE) return DEFAULT_REKTORAT;
 
-        try {
-            const res = await fetch(`${API_BASE}/api/v1/admin/rektorat`, {
-                headers: { Accept: "application/json" },
-                credentials: "include",
-                cache: "no-store",
-            });
-            if (!res.ok) return local ?? DEFAULT_REKTORAT;
-            const json = await res.json();
-            const normalized = normalisasiData(json.data ?? json);
-            writeLocalCache(normalized);
-            return normalized;
-        } catch {
-            return local ?? DEFAULT_REKTORAT;
+        const res = await fetch(`${API_V1_BASE}/admin/rektorat`, {
+            headers: getAuthHeaders(),
+            credentials: "include",
+            cache: "no-store",
+        });
+        if (!res.ok) {
+            throw new Error(`Gagal memuat data rektorat admin (${res.status}).`);
         }
+        const json = await res.json();
+        return normalisasiData(json.data ?? json);
     },
 
     async updateAdmin(payload: DataHalamanRektorat): Promise<DataHalamanRektorat> {
         const normalized = normalisasiData(payload);
-        writeLocalCache(normalized);
+        if (!API_V1_BASE) {
+            throw new Error("VITE_API_BASE_URL belum dikonfigurasi.");
+        }
 
-        if (!API_BASE) return normalized;
-
-        const res = await fetch(`${API_BASE}/api/v1/admin/rektorat`, {
+        const res = await fetch(`${API_V1_BASE}/admin/rektorat`, {
             method: "PUT",
             headers: {
+                ...getAuthHeaders(),
                 "Content-Type": "application/json",
-                Accept: "application/json",
             },
             credentials: "include",
             body: JSON.stringify(normalized),
         });
-        if (!res.ok) throw new Error("Gagal menyimpan data rektorat.");
+        if (!res.ok) {
+            const errText = await res.text().catch(() => "");
+            throw new Error(
+                `Gagal menyimpan data rektorat (${res.status})${errText ? `: ${errText}` : "."}`
+            );
+        }
         const json = await res.json();
-        const saved = normalisasiData(json.data ?? normalized);
-        writeLocalCache(saved);
-        return saved;
+        return normalisasiData(json.data ?? normalized);
     },
 
     async uploadGambar(file: File): Promise<string> {
-        if (API_BASE) {
-            try {
-                const formData = new FormData();
-                formData.append("file", file);
-                formData.append("folder", "rektorat");
-                const res = await fetch(`${API_BASE}/api/v1/admin/upload`, {
-                    method: "POST",
-                    body: formData,
-                    credentials: "include",
-                });
-                if (res.ok) {
-                    const json = await res.json();
-                    const rawUrl = json.url || json.data?.url || json.path || json.data?.path;
-                    if (typeof rawUrl === "string" && rawUrl.trim()) {
-                        return resolveAssetUrl(rawUrl);
-                    }
-                }
-            } catch {
-                // Fallback ke data URL lokal bila endpoint upload belum tersedia
+        if (API_V1_BASE) {
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("folder", "rektorat");
+
+            const res = await fetch(`${API_V1_BASE}/admin/upload`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                credentials: "include",
+                body: formData,
+            });
+
+            if (!res.ok) {
+                throw new Error(`Gagal mengunggah gambar (${res.status}).`);
+            }
+
+            const json = await res.json();
+            const rawUrl = json.url || json.data?.url || json.path || json.data?.path;
+            if (typeof rawUrl === "string" && rawUrl.trim()) {
+                return resolveAssetUrl(rawUrl);
             }
         }
 

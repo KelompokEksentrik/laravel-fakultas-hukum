@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PengaturanRektorat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PengaturanRektoratController extends Controller
 {
@@ -181,9 +182,19 @@ class PengaturanRektoratController extends Controller
             'folder' => 'nullable|string|max:100',
         ]);
 
+        $file = $request->file('file');
         $folder = preg_replace('/[^a-zA-Z0-9_-]/', '', $request->input('folder', 'rektorat')) ?: 'rektorat';
-        $path = $request->file('file')->store($folder, 'public');
-        $url = url(Storage::disk('public')->url($path));
+        $ext = $file->getClientOriginalExtension() ?: 'png';
+        $namaFile = $folder . '/' . Str::uuid() . '.' . $ext;
+
+        try {
+            Storage::disk('s3')->put($namaFile, file_get_contents($file->getRealPath()), 'public');
+            $url = Storage::disk('s3')->url($namaFile);
+            $path = $namaFile;
+        } catch (\Throwable $e) {
+            $path = $file->store($folder, 'public');
+            $url = url(Storage::disk('public')->url($path));
+        }
 
         return response()->json([
             'success' => true,

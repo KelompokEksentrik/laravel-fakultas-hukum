@@ -40,6 +40,7 @@ interface MetaPaginasi {
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
 const OPSI_PER_HALAMAN = [10, 25, 50, 100];
+const TIPE_GAMBAR_VALID = ['image/png', 'image/jpeg'];
 
 function ambilToken(): string {
     return localStorage.getItem('token_fh') || '';
@@ -47,12 +48,13 @@ function ambilToken(): string {
 
 function AvatarDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | null }) {
     const [gagalMuat, setGagalMuat] = useState(false);
+    const urlBersih = (fotoUrl || '').trim();
 
     useEffect(() => {
         setGagalMuat(false);
-    }, [fotoUrl]);
+    }, [urlBersih]);
 
-    if (!fotoUrl || gagalMuat) {
+    if (!urlBersih || gagalMuat) {
         return (
             <div
                 aria-label={`Foto ${nama}`}
@@ -61,13 +63,14 @@ function AvatarDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | null }
                 <User className="w-5 h-5" />
             </div>
         );
-    };
+    }
 
     return (
         <img
-            src={fotoUrl}
+            src={urlBersih}
             alt={nama}
             loading="lazy"
+            decoding="async"
             onError={() => setGagalMuat(true)}
             className="w-11 h-12 object-cover rounded-lg border border-slate-200 bg-slate-100 shrink-0"
         />
@@ -102,6 +105,7 @@ export default function ManajemenDosen() {
     const [kepakaran, setKepakaran] = useState('');
     const [fotoUrl, setFotoUrl] = useState('');
     const [fotoFile, setFotoFile] = useState<File | null>(null);
+    const [previewFoto, setPreviewFoto] = useState<string | null>(null);
     const [linkScholar, setLinkScholar] = useState('');
     const [linkSinta, setLinkSinta] = useState('');
     const [linkPddikti, setLinkPddikti] = useState('');
@@ -110,6 +114,16 @@ export default function ManajemenDosen() {
 
     // State Import CSV
     const [mengimpor, setMengimpor] = useState<boolean>(false);
+
+    useEffect(() => {
+        if (!fotoFile) {
+            setPreviewFoto(null);
+            return;
+        }
+        const objectUrl = URL.createObjectURL(fotoFile);
+        setPreviewFoto(objectUrl);
+        return () => URL.revokeObjectURL(objectUrl);
+    }, [fotoFile]);
 
     const muatDataDosen = async (
         targetPage = halaman,
@@ -142,7 +156,6 @@ export default function ManajemenDosen() {
                 setDaftarDosen(semuaItem);
                 setMeta(json.meta);
             } else {
-                // Fallback jika backend mengembalikan seluruh array sekaligus
                 const total = semuaItem.length;
                 const lastPage = Math.max(1, Math.ceil(total / targetPerPage));
                 const validPage = Math.min(Math.max(1, targetPage), lastPage);
@@ -182,7 +195,14 @@ export default function ManajemenDosen() {
         setHalaman(1);
     };
 
+    const tutupModal = () => {
+        setModalTerbuka(false);
+        setFotoFile(null);
+        setPesanError('');
+    };
+
     const bukaModalTambah = () => {
+        setPesanError('');
         setIdEdit(null);
         setNama('');
         setNidnNuptk('');
@@ -198,6 +218,7 @@ export default function ManajemenDosen() {
     };
 
     const bukaModalEdit = (dosen: Dosen) => {
+        setPesanError('');
         setIdEdit(dosen.id);
         setNama(dosen.nama);
         setNidnNuptk(dosen.nidn_nuptk || '');
@@ -212,6 +233,36 @@ export default function ManajemenDosen() {
         setModalTerbuka(true);
     };
 
+    const handlePilihFoto = (e: ChangeEvent<HTMLInputElement>) => {
+        const terpilih = e.target.files?.[0] || null;
+        if (!terpilih) {
+            setFotoFile(null);
+            return;
+        }
+
+        const namaLower = terpilih.name.toLowerCase();
+        const formatValid =
+            TIPE_GAMBAR_VALID.includes(terpilih.type) ||
+            namaLower.endsWith('.png') ||
+            namaLower.endsWith('.jpg') ||
+            namaLower.endsWith('.jpeg');
+
+        if (!formatValid) {
+            setPesanError('Format gambar harus PNG, JPG, atau JPEG.');
+            e.target.value = '';
+            return;
+        }
+
+        if (terpilih.size > 3 * 1024 * 1024) {
+            setPesanError('Ukuran file gambar maksimal 3 MB.');
+            e.target.value = '';
+            return;
+        }
+
+        setPesanError('');
+        setFotoFile(terpilih);
+    };
+
     const simpanDosen = async (e: FormEvent) => {
         e.preventDefault();
         setMenyimpan(true);
@@ -223,7 +274,7 @@ export default function ManajemenDosen() {
             formData.append('nama', nama);
             formData.append('nidn_nuptk', nidnNuptk);
             formData.append('kepakaran', kepakaran);
-            formData.append('foto_url', fotoUrl);
+            formData.append('foto_url', fotoUrl.trim());
             formData.append('link_scholar', linkScholar);
             formData.append('link_sinta', linkSinta);
             formData.append('link_pddikti', linkPddikti);
@@ -250,6 +301,7 @@ export default function ManajemenDosen() {
             const pesanBerhasil = json.pesan || 'Data dosen tersimpan.';
             setPesanSukses(pesanBerhasil);
             setModalTerbuka(false);
+            setFotoFile(null);
             void muatDataDosen(halaman, perHalaman, kataKunci);
             tampilkanAlert(pesanBerhasil);
         } catch (err: any) {
@@ -440,14 +492,7 @@ export default function ManajemenDosen() {
                                                 {meta.from + index}
                                             </td>
                                             <td className="py-3 px-4">
-                                                <img
-                                                    src={
-                                                        dosen.foto_url ||
-                                                        'https://cms.unpam.ac.id/storage/assets/pages/content/daSLOuCMvpk0UXKhRIypvoEpXEMaemtfLLKJUmhm.png'
-                                                    }
-                                                    alt={dosen.nama}
-                                                    className="w-11 h-12 object-cover rounded-lg border border-slate-200 bg-slate-100"
-                                                />
+                                                <AvatarDosen nama={dosen.nama} fotoUrl={dosen.foto_url} />
                                             </td>
                                             <td className="py-3 px-4 font-semibold text-slate-900">
                                                 {dosen.nama}
@@ -607,7 +652,8 @@ export default function ManajemenDosen() {
                                 {idEdit ? 'Edit Data Dosen' : 'Tambah Dosen Baru'}
                             </h3>
                             <button
-                                onClick={() => setModalTerbuka(false)}
+                                type="button"
+                                onClick={tutupModal}
                                 className="text-slate-400 hover:text-slate-700"
                             >
                                 <X className="w-5 h-5" />
@@ -670,53 +716,39 @@ export default function ManajemenDosen() {
 
                             <div>
                                 <label className="block font-medium text-slate-700 mb-1">
-                                    Upload Foto (ke Supabase) atau URL Foto
+                                    Import Foto (PNG, JPG, JPEG) atau URL Foto
                                 </label>
-                                <div>
-                                    <label className="block font-medium text-slate-700 mb-1">
-                                        Import Foto (PNG, JPG, JPEG) atau URL Foto
-                                    </label>
-                                    <div className="flex flex-col gap-2">
-                                        <div className="flex items-center gap-3">
-                                            {fotoFile ? (
-                                                <img
-                                                    src={URL.createObjectURL(fotoFile)}
-                                                    alt="Preview foto dosen"
-                                                    className="w-12 h-14 object-cover rounded-lg border border-slate-200 shrink-0"
-                                                />
-                                            ) : (
-                                                <AvatarDosen nama={nama || 'Dosen'} fotoUrl={fotoUrl || null} />
-                                            )}
-                                            <label className="flex-1 cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-600 hover:bg-slate-50">
-                                                <Upload className="w-4 h-4 shrink-0" />
-                                                <span className="truncate">
-                                                    {fotoFile ? fotoFile.name : 'Pilih file PNG / JPG / JPEG (maks 3MB)'}
-                                                </span>
-                                                <input
-                                                    type="file"
-                                                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-                                                    onChange={(e) => {
-                                                        const terpilih = e.target.files?.[0] || null;
-                                                        if (terpilih && !['image/png', 'image/jpeg'].includes(terpilih.type)) {
-                                                            setPesanError('Format gambar harus PNG, JPG, atau JPEG.');
-                                                            e.target.value = '';
-                                                            return;
-                                                        }
-                                                        setPesanError('');
-                                                        setFotoFile(terpilih);
-                                                    }}
-                                                    className="hidden"
-                                                />
-                                            </label>
-                                        </div>
-                                        <input
-                                            type="text"
-                                            value={fotoUrl}
-                                            onChange={(e) => setFotoUrl(e.target.value)}
-                                            placeholder="Kosongkan untuk ikon orang, atau isi URL / link Google Drive bawaan"
-                                            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"
-                                        />
+                                <div className="flex flex-col gap-2">
+                                    <div className="flex items-center gap-3">
+                                        {previewFoto ? (
+                                            <img
+                                                src={previewFoto}
+                                                alt="Preview foto dosen"
+                                                className="w-12 h-14 object-cover rounded-lg border border-slate-200 shrink-0"
+                                            />
+                                        ) : (
+                                            <AvatarDosen nama={nama || 'Dosen'} fotoUrl={fotoUrl || null} />
+                                        )}
+                                        <label className="flex-1 cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-600 hover:bg-slate-50">
+                                            <Upload className="w-4 h-4 shrink-0" />
+                                            <span className="truncate">
+                                                {fotoFile ? fotoFile.name : 'Pilih file PNG / JPG / JPEG (maks 3MB)'}
+                                            </span>
+                                            <input
+                                                type="file"
+                                                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                                                onChange={handlePilihFoto}
+                                                className="hidden"
+                                            />
+                                        </label>
                                     </div>
+                                    <input
+                                        type="text"
+                                        value={fotoUrl}
+                                        onChange={(e) => setFotoUrl(e.target.value)}
+                                        placeholder="Kosongkan untuk ikon orang, atau biarkan URL / link Google Drive bawaan"
+                                        className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"
+                                    />
                                 </div>
                             </div>
 
@@ -770,7 +802,7 @@ export default function ManajemenDosen() {
                             <div className="pt-3 flex justify-end gap-2 border-t border-slate-200">
                                 <button
                                     type="button"
-                                    onClick={() => setModalTerbuka(false)}
+                                    onClick={tutupModal}
                                     className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50"
                                 >
                                     Batal

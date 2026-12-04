@@ -195,6 +195,9 @@ class PengaturanRektoratController extends Controller
         }
 
         try {
+            config(['filesystems.disks.s3.throw' => true]);
+            Storage::forgetDisk('s3');
+
             $uploaded = Storage::disk('s3')->put(
                 $namaFile,
                 file_get_contents($file->getRealPath()),
@@ -204,9 +207,10 @@ class PengaturanRektoratController extends Controller
                 ]
             );
         } catch (\Throwable $e) {
+            $detail = $e->getPrevious()?->getMessage() ?: $e->getMessage();
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengunggah gambar ke storage: ' . $e->getMessage(),
+                'message' => 'Gagal mengunggah gambar ke storage: ' . $detail,
             ], 500);
         }
 

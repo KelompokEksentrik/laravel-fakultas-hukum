@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { User } from 'lucide-react';
 import './DosenPublik.css';
 import NavbarPublic from '../../layout/navbarpublic';
 
@@ -28,25 +27,27 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api
 
 function FotoKartuDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | null }) {
     const [gagalMuat, setGagalMuat] = useState(false);
+    const urlBersih = (fotoUrl || '').trim();
 
     useEffect(() => {
         setGagalMuat(false);
-    }, [fotoUrl]);
+    }, [urlBersih]);
 
-    if (!fotoUrl || gagalMuat) {
+    if (!urlBersih || gagalMuat) {
         return (
             <div
                 aria-label={`Foto ${nama}`}
                 style={{
                     position: 'relative',
                     zIndex: 2,
-                    width: '192px',
-                    height: '176px',
+                    width: '156px',
+                    height: '182px',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    opacity: 0.92,
+                    paddingTop: '14px',
+                    opacity: 0.95,
                     boxSizing: 'border-box',
                 }}
             >
@@ -57,6 +58,7 @@ function FotoKartuDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | nul
                         borderRadius: '50%',
                         background: '#ffffff',
                         marginBottom: '8px',
+                        flexShrink: 0,
                         boxSizing: 'border-box',
                     }}
                 />
@@ -66,6 +68,7 @@ function FotoKartuDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | nul
                         height: '42px',
                         borderRadius: '42px 42px 10px 10px',
                         background: '#ffffff',
+                        flexShrink: 0,
                         boxSizing: 'border-box',
                     }}
                 />
@@ -75,7 +78,7 @@ function FotoKartuDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | nul
 
     return (
         <img
-            src={fotoUrl}
+            src={urlBersih}
             alt={nama}
             className="dosen-photo"
             loading="lazy"
@@ -83,7 +86,6 @@ function FotoKartuDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | nul
             onError={() => setGagalMuat(true)}
         />
     );
-
 }
 
 export default function DosenPublik() {

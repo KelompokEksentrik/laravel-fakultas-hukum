@@ -66,6 +66,9 @@ export default function RektoratPublik() {
                         <img
                             src={person.foto_url}
                             alt={person.nama}
+                            onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).style.display = "none";
+                            }}
                             className={`absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${isTopObjectPosition ? "object-top" : "object-bottom"
                                 }`}
                         />
@@ -121,6 +124,9 @@ export default function RektoratPublik() {
                         <img
                             src={person.foto_url}
                             alt={person.nama}
+                            onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).style.display = "none";
+                            }}
                             className={`absolute inset-0 w-full h-full object-cover object-bottom transition-transform duration-300 ${scaleClass}`}
                         />
                     )}
@@ -248,6 +254,9 @@ export default function RektoratPublik() {
                             <img
                                 src={data.logo_kiri_url}
                                 alt="Logo Yayasan"
+                                onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).style.display = "none";
+                                }}
                                 className="w-[clamp(44px,6vw,64px)] h-auto block"
                                 style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.12))" }}
                             />
@@ -285,6 +294,9 @@ export default function RektoratPublik() {
                             <img
                                 src={data.logo_kanan_url}
                                 alt="Logo Universitas Pamulang"
+                                onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).style.display = "none";
+                                }}
                                 className="w-[clamp(44px,6vw,64px)] h-auto block"
                                 style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.12))" }}
                             />
@@ -362,6 +374,9 @@ export default function RektoratPublik() {
                                         <img
                                             src={selectedProfil.foto_url}
                                             alt={selectedProfil.nama}
+                                            onError={(e) => {
+                                                (e.currentTarget as HTMLImageElement).style.display = "none";
+                                            }}
                                             className="w-full h-full object-cover object-top"
                                         />
                                     ) : (

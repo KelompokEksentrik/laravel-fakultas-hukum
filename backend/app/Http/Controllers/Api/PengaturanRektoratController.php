@@ -184,32 +184,41 @@ class PengaturanRektoratController extends Controller
 
         $file = $request->file('file');
         $folder = preg_replace('/[^a-zA-Z0-9_-]/', '', $request->input('folder', 'rektorat')) ?: 'rektorat';
-        $ext = $file->getClientOriginalExtension() ?: 'png';
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
         $namaFile = $folder . '/' . Str::uuid() . '.' . $ext;
 
-        try {
-            $uploaded = Storage::disk('s3')->put(
-                $namaFile,
-                file_get_contents($file->getRealPath()),
-                'public'
-            );
-            if (!$uploaded) {
-                throw new \RuntimeException('Gagal mengunggah ke S3.');
-            }
-            $url = Storage::disk('s3')->url($namaFile);
-            if (str_contains($url, '.storage.supabase.co/storage/v1/s3/')) {
-                $url = str_replace('/storage/v1/s3/', '/storage/v1/object/public/', $url);
-            }
-            $path = $namaFile;
-        } catch (\Throwable $e) {
-            $path = $file->store($folder, 'public');
-            $url = url(Storage::disk('public')->url($path));
+        if (!config('filesystems.disks.s3.bucket')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Storage S3 belum dikonfigurasi di server.',
+            ], 500);
+        }
+
+        $uploaded = Storage::disk('s3')->put(
+            $namaFile,
+            file_get_contents($file->getRealPath()),
+            [
+                'visibility' => 'public',
+                'ContentType' => $file->getMimeType() ?: 'image/png',
+            ]
+        );
+
+        if (!$uploaded) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengunggah gambar ke storage.',
+            ], 500);
+        }
+
+        $url = Storage::disk('s3')->url($namaFile);
+        if (str_contains($url, '.storage.supabase.co/storage/v1/s3/')) {
+            $url = str_replace('/storage/v1/s3/', '/storage/v1/object/public/', $url);
         }
 
         return response()->json([
             'success' => true,
             'url' => $url,
-            'path' => $path,
+            'path' => $namaFile,
         ]);
     }
 }

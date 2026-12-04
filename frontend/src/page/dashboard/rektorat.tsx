@@ -29,6 +29,7 @@ export default function RektoratAdmin() {
     const [fJabatan, setFJabatan] = useState("");
     const [fKelompok, setFKelompok] = useState<KelompokPimpinan>("top");
     const [fFotoUrl, setFFotoUrl] = useState("");
+    const [gagalFotoModal, setGagalFotoModal] = useState(false);
     const [fBiografi, setFBiografi] = useState("");
     const [fUrutan, setFUrutan] = useState(1);
     const [fAktif, setFAktif] = useState(true);
@@ -56,11 +57,16 @@ export default function RektoratAdmin() {
         };
     }, []);
 
+    useEffect(() => {
+        setGagalFotoModal(false);
+    }, [fFotoUrl, modal]);
+
     const bukaModalTambah = () => {
         setFNama("");
         setFJabatan("");
         setFKelompok("top");
         setFFotoUrl("");
+        setGagalFotoModal(false);
         setFBiografi("");
         setFUrutan(form.items.length + 1);
         setFAktif(true);
@@ -72,6 +78,7 @@ export default function RektoratAdmin() {
         setFJabatan(item.jabatan);
         setFKelompok(item.kelompok);
         setFFotoUrl(item.foto_url);
+        setGagalFotoModal(false);
         setFBiografi(item.biografi);
         setFUrutan(item.urutan);
         setFAktif(item.aktif);
@@ -83,8 +90,10 @@ export default function RektoratAdmin() {
         if (!file) return;
         try {
             setUploadingFoto(true);
+            setPesan(null);
             const url = await rektoratApi.uploadGambar(file);
             setFFotoUrl(url);
+            setGagalFotoModal(false);
         } catch (err) {
             setPesan({
                 type: "error",
@@ -279,6 +288,9 @@ export default function RektoratAdmin() {
                                                         <img
                                                             src={item.foto_url}
                                                             alt={item.nama}
+                                                            onError={(e) => {
+                                                                (e.currentTarget as HTMLImageElement).style.display = "none";
+                                                            }}
                                                             className="h-11 w-11 rounded-lg object-cover border border-slate-200"
                                                         />
                                                     ) : (
@@ -445,11 +457,12 @@ export default function RektoratAdmin() {
                                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                                 />
 
-                                {fFotoUrl && (
+                                {fFotoUrl && !gagalFotoModal && (
                                     <div className="pt-1 flex items-center gap-3">
                                         <img
                                             src={fFotoUrl}
                                             alt="Pratinjau foto"
+                                            onError={() => setGagalFotoModal(true)}
                                             className="h-14 w-14 rounded-lg object-cover border border-slate-200"
                                         />
                                         <span className="text-[11px] text-slate-500">Pratinjau foto aktif</span>

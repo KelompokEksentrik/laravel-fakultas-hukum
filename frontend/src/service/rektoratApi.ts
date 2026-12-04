@@ -260,7 +260,9 @@ export const rektoratApi = {
             });
 
             if (!res.ok) {
-                throw new Error(`Gagal mengunggah gambar (${res.status}).`);
+                const errJson = await res.json().catch(() => null);
+                const errMsg = errJson?.message || errJson?.pesan;
+                throw new Error(errMsg || `Gagal mengunggah gambar (${res.status}).`);
             }
 
             const json = await res.json();

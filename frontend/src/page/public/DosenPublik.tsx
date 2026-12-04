@@ -37,9 +37,38 @@ function FotoKartuDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | nul
         return (
             <div
                 aria-label={`Foto ${nama}`}
-                className="dosen-photo flex items-center justify-center bg-slate-100 text-slate-400"
+                style={{
+                    position: 'relative',
+                    zIndex: 2,
+                    width: '192px',
+                    height: '176px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: 0.92,
+                    boxSizing: 'border-box',
+                }}
             >
-                <User className="w-16 h-16" strokeWidth={1.6} />
+                <div
+                    style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '50%',
+                        background: '#ffffff',
+                        marginBottom: '8px',
+                        boxSizing: 'border-box',
+                    }}
+                />
+                <div
+                    style={{
+                        width: '86px',
+                        height: '42px',
+                        borderRadius: '42px 42px 10px 10px',
+                        background: '#ffffff',
+                        boxSizing: 'border-box',
+                    }}
+                />
             </div>
         );
     }
@@ -54,6 +83,7 @@ function FotoKartuDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | nul
             onError={() => setGagalMuat(true)}
         />
     );
+
 }
 
 export default function DosenPublik() {

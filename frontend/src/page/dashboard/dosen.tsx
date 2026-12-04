@@ -11,6 +11,7 @@ import {
     FileSpreadsheet,
     ChevronLeft,
     ChevronRight,
+    User,
 } from 'lucide-react';
 import TataLetakDashboard from '../../layout/dashboard';
 import { tampilkanAlert } from '../../komponen/ModalAlert';
@@ -42,6 +43,35 @@ const OPSI_PER_HALAMAN = [10, 25, 50, 100];
 
 function ambilToken(): string {
     return localStorage.getItem('token_fh') || '';
+}
+
+function AvatarDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | null }) {
+    const [gagalMuat, setGagalMuat] = useState(false);
+
+    useEffect(() => {
+        setGagalMuat(false);
+    }, [fotoUrl]);
+
+    if (!fotoUrl || gagalMuat) {
+        return (
+            <div
+                aria-label={`Foto ${nama}`}
+                className="w-11 h-12 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 flex items-center justify-center shrink-0"
+            >
+                <User className="w-5 h-5" />
+            </div>
+        );
+    };
+
+    return (
+        <img
+            src={fotoUrl}
+            alt={nama}
+            loading="lazy"
+            onError={() => setGagalMuat(true)}
+            className="w-11 h-12 object-cover rounded-lg border border-slate-200 bg-slate-100 shrink-0"
+        />
+    );
 }
 
 export default function ManajemenDosen() {
@@ -543,8 +573,8 @@ export default function ManajemenDosen() {
                                                 type="button"
                                                 onClick={() => setHalaman(item)}
                                                 className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-semibold transition ${item === meta.current_page
-                                                        ? 'bg-[#800000] text-white border border-[#800000]'
-                                                        : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
+                                                    ? 'bg-[#800000] text-white border border-[#800000]'
+                                                    : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
                                                     }`}
                                             >
                                                 {item}
@@ -642,24 +672,51 @@ export default function ManajemenDosen() {
                                 <label className="block font-medium text-slate-700 mb-1">
                                     Upload Foto (ke Supabase) atau URL Foto
                                 </label>
-                                <div className="flex flex-col gap-2">
-                                    <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-600 hover:bg-slate-50">
-                                        <Upload className="w-4 h-4" />
-                                        <span>{fotoFile ? fotoFile.name : 'Pilih file gambar PNG/JPG (maks 3MB)'}</span>
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={(e) => setFotoFile(e.target.files?.[0] || null)}
-                                            className="hidden"
-                                        />
+                                <div>
+                                    <label className="block font-medium text-slate-700 mb-1">
+                                        Import Foto (PNG, JPG, JPEG) atau URL Foto
                                     </label>
-                                    <input
-                                        type="text"
-                                        value={fotoUrl}
-                                        onChange={(e) => setFotoUrl(e.target.value)}
-                                        placeholder="Atau tempel URL foto / link Google Drive"
-                                        className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"
-                                    />
+                                    <div className="flex flex-col gap-2">
+                                        <div className="flex items-center gap-3">
+                                            {fotoFile ? (
+                                                <img
+                                                    src={URL.createObjectURL(fotoFile)}
+                                                    alt="Preview foto dosen"
+                                                    className="w-12 h-14 object-cover rounded-lg border border-slate-200 shrink-0"
+                                                />
+                                            ) : (
+                                                <AvatarDosen nama={nama || 'Dosen'} fotoUrl={fotoUrl || null} />
+                                            )}
+                                            <label className="flex-1 cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-600 hover:bg-slate-50">
+                                                <Upload className="w-4 h-4 shrink-0" />
+                                                <span className="truncate">
+                                                    {fotoFile ? fotoFile.name : 'Pilih file PNG / JPG / JPEG (maks 3MB)'}
+                                                </span>
+                                                <input
+                                                    type="file"
+                                                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                                                    onChange={(e) => {
+                                                        const terpilih = e.target.files?.[0] || null;
+                                                        if (terpilih && !['image/png', 'image/jpeg'].includes(terpilih.type)) {
+                                                            setPesanError('Format gambar harus PNG, JPG, atau JPEG.');
+                                                            e.target.value = '';
+                                                            return;
+                                                        }
+                                                        setPesanError('');
+                                                        setFotoFile(terpilih);
+                                                    }}
+                                                    className="hidden"
+                                                />
+                                            </label>
+                                        </div>
+                                        <input
+                                            type="text"
+                                            value={fotoUrl}
+                                            onChange={(e) => setFotoUrl(e.target.value)}
+                                            placeholder="Kosongkan untuk ikon orang, atau isi URL / link Google Drive bawaan"
+                                            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 

@@ -91,7 +91,7 @@ class DosenController extends Controller
             'nidn_nuptk' => 'nullable|string|max:100',
             'kepakaran' => 'nullable|string|max:500',
             'foto_url' => 'nullable|string|max:1000',
-            'foto_file' => 'nullable|image|max:3072',
+            'foto_file' => 'nullable|file|mimes:jpg,jpeg,png|max:3072',
             'link_scholar' => 'nullable|string|max:1000',
             'link_sinta' => 'nullable|string|max:1000',
             'link_pddikti' => 'nullable|string|max:2000',
@@ -132,7 +132,7 @@ class DosenController extends Controller
             'nidn_nuptk' => 'nullable|string|max:100',
             'kepakaran' => 'nullable|string|max:500',
             'foto_url' => 'nullable|string|max:1000',
-            'foto_file' => 'nullable|image|max:3072',
+            'foto_file' => 'nullable|file|mimes:jpg,jpeg,png|max:3072',
             'link_scholar' => 'nullable|string|max:1000',
             'link_sinta' => 'nullable|string|max:1000',
             'link_pddikti' => 'nullable|string|max:2000',
@@ -286,15 +286,25 @@ class DosenController extends Controller
     {
         if ($request->hasFile('foto_file')) {
             $file = $request->file('foto_file');
-            $namaFile = 'dosen/' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+            $ekstensi = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $namaFile = 'dosen/' . Str::uuid() . '.' . $ekstensi;
 
-            try {
-                Storage::disk('s3')->put($namaFile, file_get_contents($file->getRealPath()), 'public');
-                return Storage::disk('s3')->url($namaFile);
-            } catch (\Throwable $e) {
-                $lokal = $file->store('dosen', 'public');
-                return asset('storage/' . $lokal);
+            if (config('filesystems.disks.s3.bucket')) {
+                try {
+                    Storage::disk('s3')->put($namaFile, file_get_contents($file->getRealPath()), 'public');
+                    return Storage::disk('s3')->url($namaFile);
+                } catch (\Throwable $e) {
+                    // Lanjut ke penyimpanan lokal publik jika S3 tidak tersedia
+                }
             }
+
+            $lokal = $file->storeAs('dosen', basename($namaFile), 'public');
+            $baseUrl = rtrim((string) config('app.url'), '/');
+            if ($baseUrl !== '') {
+                return "{$baseUrl}/storage/{$lokal}";
+            }
+
+            return '/storage/' . ltrim($lokal, '/');
         }
 
         return $this->konversiFotoUrl($this->bersihkanTeks($fotoUrl));

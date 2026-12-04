@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { User } from 'lucide-react';
 import './DosenPublik.css';
 import NavbarPublic from '../../layout/navbarpublic';
 
@@ -24,8 +25,36 @@ interface MetaPaginasi {
 }
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
-const DEFAULT_PHOTO =
-    'https://cms.unpam.ac.id/storage/assets/pages/content/daSLOuCMvpk0UXKhRIypvoEpXEMaemtfLLKJUmhm.png';
+
+function FotoKartuDosen({ nama, fotoUrl }: { nama: string; fotoUrl: string | null }) {
+    const [gagalMuat, setGagalMuat] = useState(false);
+
+    useEffect(() => {
+        setGagalMuat(false);
+    }, [fotoUrl]);
+
+    if (!fotoUrl || gagalMuat) {
+        return (
+            <div
+                aria-label={`Foto ${nama}`}
+                className="dosen-photo flex items-center justify-center bg-slate-100 text-slate-400"
+            >
+                <User className="w-16 h-16" strokeWidth={1.6} />
+            </div>
+        );
+    }
+
+    return (
+        <img
+            src={fotoUrl}
+            alt={nama}
+            className="dosen-photo"
+            loading="lazy"
+            decoding="async"
+            onError={() => setGagalMuat(true)}
+        />
+    );
+}
 
 export default function DosenPublik() {
     const [daftarDosen, setDaftarDosen] = useState<DosenPublikItem[]>([]);
@@ -152,15 +181,7 @@ export default function DosenPublik() {
                                 <div key={dosen.id} className="dosen-card">
                                     <div className="dosen-photo-container">
                                         <div className="dosen-arch-backdrop" />
-                                        <img
-                                            src={dosen.foto_url || DEFAULT_PHOTO}
-                                            alt={dosen.nama}
-                                            className="dosen-photo"
-                                            loading="lazy"
-                                            onError={(e) => {
-                                                (e.currentTarget as HTMLImageElement).src = DEFAULT_PHOTO;
-                                            }}
-                                        />
+                                        <FotoKartuDosen nama={dosen.nama} fotoUrl={dosen.foto_url} />
                                     </div>
 
                                     <div className="dosen-info">

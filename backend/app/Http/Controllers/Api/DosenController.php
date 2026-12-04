@@ -286,25 +286,39 @@ class DosenController extends Controller
     {
         if ($request->hasFile('foto_file')) {
             $file = $request->file('foto_file');
-            $ekstensi = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $ekstensi = strtolower($file->getClientOriginalExtension() ?: 'png');
             $namaFile = 'dosen/' . Str::uuid() . '.' . $ekstensi;
 
             if (config('filesystems.disks.s3.bucket')) {
                 try {
-                    Storage::disk('s3')->put($namaFile, file_get_contents($file->getRealPath()), 'public');
+                    Storage::disk('s3')->put($namaFile, file_get_contents($file->getRealPath()), [
+                        'visibility' => 'public',
+                        'ContentType' => $file->getMimeType() ?: 'image/png',
+                    ]);
+
+                    // Susun URL publik Supabase Storage secara eksplisit agar tidak memakai endpoint /storage/v1/s3/
+                    $endpoint = (string) config('filesystems.disks.s3.endpoint', '');
+                    $bucket = (string) config('filesystems.disks.s3.bucket', '');
+
+                    if (preg_match('#^https://([a-z0-9-]+)\.storage\.supabase\.co#i', $endpoint, $m) && $bucket !== '') {
+                        $projectRef = $m[1];
+                        $key = trim($namaFile, '/');
+                        // Jika bucket di S3 sudah termasuk prefix folder (misal "uploads"), sesuaikan seperlunya
+                        return "https://{$projectRef}.supabase.co/storage/v1/object/public/{$bucket}/{$key}";
+                    }
+
                     return Storage::disk('s3')->url($namaFile);
                 } catch (\Throwable $e) {
-                    // Lanjut ke penyimpanan lokal publik jika S3 tidak tersedia
+                    // Fallback ke penyimpanan lokal jika upload S3 gagal
                 }
             }
 
             $lokal = $file->storeAs('dosen', basename($namaFile), 'public');
             $baseUrl = rtrim((string) config('app.url'), '/');
-            if ($baseUrl !== '') {
-                return "{$baseUrl}/storage/{$lokal}";
-            }
 
-            return '/storage/' . ltrim($lokal, '/');
+            return $baseUrl !== ''
+                ? "{$baseUrl}/storage/{$lokal}"
+                : '/storage/' . ltrim($lokal, '/');
         }
 
         return $this->konversiFotoUrl($this->bersihkanTeks($fotoUrl));

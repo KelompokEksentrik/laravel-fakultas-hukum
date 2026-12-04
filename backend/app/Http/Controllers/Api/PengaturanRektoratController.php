@@ -194,19 +194,26 @@ class PengaturanRektoratController extends Controller
             ], 500);
         }
 
-        $uploaded = Storage::disk('s3')->put(
-            $namaFile,
-            file_get_contents($file->getRealPath()),
-            [
-                'visibility' => 'public',
-                'ContentType' => $file->getMimeType() ?: 'image/png',
-            ]
-        );
+        try {
+            $uploaded = Storage::disk('s3')->put(
+                $namaFile,
+                file_get_contents($file->getRealPath()),
+                [
+                    'visibility' => 'public',
+                    'ContentType' => $file->getMimeType() ?: 'image/png',
+                ]
+            );
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengunggah gambar ke storage: ' . $e->getMessage(),
+            ], 500);
+        }
 
         if (!$uploaded) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengunggah gambar ke storage.',
+                'message' => 'Gagal mengunggah gambar ke storage (periksa kredensial S3 / bucket Supabase).',
             ], 500);
         }
 

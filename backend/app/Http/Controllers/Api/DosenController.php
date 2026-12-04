@@ -287,9 +287,32 @@ class DosenController extends Controller
         if ($request->hasFile('foto_file')) {
             $file = $request->file('foto_file');
             $ekstensi = strtolower($file->getClientOriginalExtension() ?: 'png');
-            $namaFile = Str::uuid() . '.' . $ekstensi;
+            $namaFile = 'dosen/' . Str::uuid() . '.' . $ekstensi;
 
-            $pathSimpan = $file->storeAs('dosen', $namaFile, 'public');
+            if (config('filesystems.disks.s3.bucket')) {
+                try {
+                    $uploaded = Storage::disk('s3')->put(
+                        $namaFile,
+                        file_get_contents($file->getRealPath()),
+                        [
+                            'visibility' => 'public',
+                            'ContentType' => $file->getMimeType() ?: 'image/png',
+                        ]
+                    );
+
+                    if ($uploaded) {
+                        $url = Storage::disk('s3')->url($namaFile);
+                        if (str_contains($url, '.storage.supabase.co/storage/v1/s3/')) {
+                            $url = str_replace('/storage/v1/s3/', '/storage/v1/object/public/', $url);
+                        }
+                        return $url;
+                    }
+                } catch (\Throwable $e) {
+                    // Fallback ke disk public jika S3 gagal
+                }
+            }
+
+            $pathSimpan = $file->storeAs('dosen', basename($namaFile), 'public');
             $baseUrl = rtrim((string) config('app.url'), '/');
 
             if ($baseUrl !== '') {

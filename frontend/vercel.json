@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'self' https://hukum.unpam.ac.id https://*.unpam.ac.id https://cms.unpam.ac.id;"
+          "value": "frame-ancestors 'self' https://hukum.unpam.ac.id https://*.unpam.ac.id https://cms.unpam.ac.id https://*.cms.unpam.ac.id;"
         }
       ]
     }

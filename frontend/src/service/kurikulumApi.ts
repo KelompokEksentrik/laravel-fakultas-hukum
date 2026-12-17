@@ -1,3 +1,8 @@
+import {
+    DEFAULT_KOMPONEN_PENILAIAN,
+    type DataKomponenPenilaian,
+} from "../komponen/TabelKomponenPenilaian";
+
 export interface KurikulumCpl {
     id: number;
     kurikulum_profil_id: number;
@@ -56,6 +61,26 @@ const getAdminHeaders = (): HeadersInit => {
         Authorization: `Bearer ${token}`,
     };
 };
+
+function normalisasiPenilaian(raw: unknown): DataKomponenPenilaian {
+    const obj = (raw && typeof raw === "object" ? raw : {}) as Partial<DataKomponenPenilaian>;
+    return {
+        judul_banner: obj.judul_banner ?? DEFAULT_KOMPONEN_PENILAIAN.judul_banner,
+        kolom_komponen: obj.kolom_komponen ?? DEFAULT_KOMPONEN_PENILAIAN.kolom_komponen,
+        kolom_cbl: obj.kolom_cbl ?? DEFAULT_KOMPONEN_PENILAIAN.kolom_cbl,
+        kolom_pjbl: obj.kolom_pjbl ?? DEFAULT_KOMPONEN_PENILAIAN.kolom_pjbl,
+        kolom_cpjbl: obj.kolom_cpjbl ?? DEFAULT_KOMPONEN_PENILAIAN.kolom_cpjbl,
+        baris:
+            Array.isArray(obj.baris) && obj.baris.length > 0
+                ? obj.baris
+                : DEFAULT_KOMPONEN_PENILAIAN.baris,
+        label_total: obj.label_total ?? DEFAULT_KOMPONEN_PENILAIAN.label_total,
+        total_cbl: obj.total_cbl ?? DEFAULT_KOMPONEN_PENILAIAN.total_cbl,
+        total_pjbl: obj.total_pjbl ?? DEFAULT_KOMPONEN_PENILAIAN.total_pjbl,
+        total_cpjbl: obj.total_cpjbl ?? DEFAULT_KOMPONEN_PENILAIAN.total_cpjbl,
+        catatan_bawah: obj.catatan_bawah ?? DEFAULT_KOMPONEN_PENILAIAN.catatan_bawah,
+    };
+}
 
 export const kurikulumApi = {
     async getPublik(search = ""): Promise<KurikulumPublikResponse> {
@@ -233,5 +258,49 @@ export const kurikulumApi = {
             }
         );
         if (!res.ok) throw new Error("Gagal menghapus mata kuliah.");
+    },
+
+    async getPenilaianPublik(): Promise<DataKomponenPenilaian> {
+        try {
+            const res = await fetch(`${API_BASE}/api/v1/publik/kurikulum-penilaian`, {
+                headers: { Accept: "application/json" },
+                cache: "no-store",
+            });
+            if (!res.ok) return DEFAULT_KOMPONEN_PENILAIAN;
+            const json = await res.json();
+            return normalisasiPenilaian(json.data ?? json);
+        } catch {
+            return DEFAULT_KOMPONEN_PENILAIAN;
+        }
+    },
+
+    async getPenilaianAdmin(): Promise<DataKomponenPenilaian> {
+        try {
+            const res = await fetch(`${API_BASE}/api/v1/kurikulum-penilaian`, {
+                headers: getAdminHeaders(),
+                cache: "no-store",
+            });
+            if (!res.ok) return DEFAULT_KOMPONEN_PENILAIAN;
+            const json = await res.json();
+            return normalisasiPenilaian(json.data ?? json);
+        } catch {
+            return DEFAULT_KOMPONEN_PENILAIAN;
+        }
+    },
+
+    async updatePenilaianAdmin(
+        payload: DataKomponenPenilaian
+    ): Promise<DataKomponenPenilaian> {
+        const normalized = normalisasiPenilaian(payload);
+        const res = await fetch(`${API_BASE}/api/v1/kurikulum-penilaian`, {
+            method: "PUT",
+            headers: getAdminHeaders(),
+            body: JSON.stringify(normalized),
+        });
+        if (!res.ok) {
+            throw new Error("Gagal menyimpan komponen penilaian CBL, PjBL, dan CPjBL.");
+        }
+        const json = await res.json();
+        return normalisasiPenilaian(json.data ?? normalized);
     },
 };

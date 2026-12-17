@@ -4,7 +4,12 @@ import {
     type KurikulumCpl,
     type KurikulumProfil,
 } from "../../service/kurikulumApi";
-import NavbarPublic from '../../layout/navbarpublic'
+import NavbarPublic from "../../layout/navbarpublic";
+import TabelKomponenPenilaian, {
+    DEFAULT_KOMPONEN_PENILAIAN,
+    type DataKomponenPenilaian,
+} from "../../komponen/TabelKomponenPenilaian";
+
 interface ConnectorLine {
     id: string;
     x1: number;
@@ -142,6 +147,9 @@ function getRelatedMkIdsForCpl(
 
 export default function PetaKurikulumPage() {
     const [profils, setProfils] = useState<KurikulumProfil[]>([]);
+    const [penilaian, setPenilaian] = useState<DataKomponenPenilaian>(
+        DEFAULT_KOMPONEN_PENILAIAN
+    );
     const [loading, setLoading] = useState(true);
     const [selectedProfilId, setSelectedProfilId] = useState<number | null>(null);
     const [selectedCplId, setSelectedCplId] = useState<number | null>(null);
@@ -162,10 +170,14 @@ export default function PetaKurikulumPage() {
         (async () => {
             try {
                 setLoading(true);
-                const res = await kurikulumApi.getPublik();
+                const [res, resPenilaian] = await Promise.all([
+                    kurikulumApi.getPublik(),
+                    kurikulumApi.getPenilaianPublik(),
+                ]);
                 if (!active) return;
                 const list = Array.isArray(res.data) ? res.data : [];
                 setProfils(list);
+                setPenilaian(resPenilaian);
                 if (list.length > 0) {
                     setSelectedProfilId(list[0].id);
                 }
@@ -257,7 +269,6 @@ export default function PetaKurikulumPage() {
         const hasSpecificFocus = focusedCplId !== null || focusedMkId !== null;
         const nextLines: ConnectorLine[] = [];
 
-        // Batasi jumlah garis saat kondisi default agar tidak menumpuk padat
         const cplsToDraw = hasSpecificFocus
             ? activeProfil.cpls.filter((c) => highlightedCplIds.has(c.id))
             : activeProfil.cpls.slice(0, 3);
@@ -296,7 +307,6 @@ export default function PetaKurikulumPage() {
                 const mEl = mkNodeRefs.current[mkId];
                 if (!mEl) return;
                 const mRect = mEl.getBoundingClientRect();
-                // Abaikan MK yang sedang di-scroll keluar dari area list
                 if (
                     mRect.bottom < cRect.top + 80 ||
                     mRect.top > cRect.bottom - 20
@@ -369,16 +379,16 @@ export default function PetaKurikulumPage() {
 
     return (
         <NavbarPublic>
-        <div
-            className="min-h-screen w-full px-3.5 pt-7 pb-14 text-[#222222]"
-            style={{
-                fontFamily: "'Geist', Arial, Helvetica, sans-serif",
-                background:
-                    "linear-gradient(to bottom, #800000 0%, #800000 155px, #f7efef 155px, #f7efef 100%)",
-            }}
-        >
-            <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap');
+            <div
+                className="min-h-screen w-full px-3.5 pt-7 pb-14 text-[#222222]"
+                style={{
+                    fontFamily: "'Geist', Arial, Helvetica, sans-serif",
+                    background:
+                        "linear-gradient(to bottom, #800000 0%, #800000 155px, #f7efef 155px, #f7efef 100%)",
+                }}
+            >
+                <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap');
 
         @keyframes flowDash {
           to {
@@ -407,405 +417,409 @@ export default function PetaKurikulumPage() {
         }
       `}</style>
 
-            <div className="mx-auto w-full max-w-[1240px] rounded-xl bg-white px-4 py-6 shadow-[0_2px_14px_rgba(60,0,0,0.18)] sm:px-8 sm:py-9">
-                {/* HEADER */}
-                <header className="mb-7 text-center">
-                    <div className="mb-3 inline-block rounded-full border border-[#e8c9c9] bg-[#fbf0f0] px-4 py-1 text-sm font-semibold text-[#800000]">
-                        Kurikulum Outcome-Based Education (OBE)
-                    </div>
-                    <h1 className="text-[clamp(25px,4vw,38px)] leading-[1.2] font-bold text-[#800000]">
-                        Peta Kurikulum Program Studi S-1 Ilmu Hukum
-                    </h1>
-                    <p className="mx-auto mt-2.5 max-w-[740px] text-[15.5px] leading-relaxed text-[#4f4747]">
-                        Arahkan kursor atau klik salah satu{" "}
-                        <strong className="text-[#222222]">Profil Lulusan</strong>,{" "}
-                        <strong className="text-[#222222]">CPL</strong>, atau{" "}
-                        <strong className="text-[#222222]">Mata Kuliah</strong> untuk
-                        menelusuri alur keterhubungannya secara terfokus.
-                    </p>
-                </header>
+                <div className="mx-auto w-full max-w-[1240px] rounded-xl bg-white px-4 py-6 shadow-[0_2px_14px_rgba(60,0,0,0.18)] sm:px-8 sm:py-9">
+                    {/* HEADER */}
+                    <header className="mb-7 text-center">
+                        <div className="mb-3 inline-block rounded-full border border-[#e8c9c9] bg-[#fbf0f0] px-4 py-1 text-sm font-semibold text-[#800000]">
+                            Kurikulum Outcome-Based Education (OBE)
+                        </div>
+                        <h1 className="text-[clamp(25px,4vw,38px)] leading-[1.2] font-bold text-[#800000]">
+                            Peta Kurikulum Program Studi S-1 Ilmu Hukum
+                        </h1>
+                        <p className="mx-auto mt-2.5 max-w-[740px] text-[15.5px] leading-relaxed text-[#4f4747]">
+                            Arahkan kursor atau klik salah satu{" "}
+                            <strong className="text-[#222222]">Profil Lulusan</strong>,{" "}
+                            <strong className="text-[#222222]">CPL</strong>, atau{" "}
+                            <strong className="text-[#222222]">Mata Kuliah</strong> untuk
+                            menelusuri alur keterhubungannya secara terfokus.
+                        </p>
+                    </header>
 
-                {/* RINGKASAN */}
-                <section className="mb-7 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                    <div className="rounded-lg border border-[#e8d5d5] border-t-[3px] border-t-[#800000] bg-white px-5 py-4">
-                        <div className="text-sm font-semibold text-[#5f5757]">
-                            1. Profil Lulusan
+                    {/* RINGKASAN */}
+                    <section className="mb-7 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                        <div className="rounded-lg border border-[#e8d5d5] border-t-[3px] border-t-[#800000] bg-white px-5 py-4">
+                            <div className="text-sm font-semibold text-[#5f5757]">
+                                1. Profil Lulusan
+                            </div>
+                            <div className="mt-0.5 text-[22px] font-bold text-[#800000]">
+                                {profils.length || 5}{" "}
+                                <span className="text-sm font-semibold text-[#5f5757]">
+                                    Peran Profesional
+                                </span>
+                            </div>
                         </div>
-                        <div className="mt-0.5 text-[22px] font-bold text-[#800000]">
-                            {profils.length || 5}{" "}
-                            <span className="text-sm font-semibold text-[#5f5757]">
-                                Peran Profesional
-                            </span>
-                        </div>
-                    </div>
 
-                    <div className="rounded-lg border border-[#e8d5d5] border-t-[3px] border-t-[#800000] bg-white px-5 py-4">
-                        <div className="text-sm font-semibold text-[#5f5757]">
-                            2. Capaian Pembelajaran
+                        <div className="rounded-lg border border-[#e8d5d5] border-t-[3px] border-t-[#800000] bg-white px-5 py-4">
+                            <div className="text-sm font-semibold text-[#5f5757]">
+                                2. Capaian Pembelajaran
+                            </div>
+                            <div className="mt-0.5 text-[22px] font-bold text-[#800000]">
+                                CPL{" "}
+                                <span className="text-sm font-semibold text-[#5f5757]">
+                                    Standar Kompetensi
+                                </span>
+                            </div>
                         </div>
-                        <div className="mt-0.5 text-[22px] font-bold text-[#800000]">
-                            CPL{" "}
-                            <span className="text-sm font-semibold text-[#5f5757]">
-                                Standar Kompetensi
-                            </span>
-                        </div>
-                    </div>
 
-                    <div className="rounded-lg border border-[#e8d5d5] border-t-[3px] border-t-[#800000] bg-white px-5 py-4">
-                        <div className="text-sm font-semibold text-[#5f5757]">
-                            3. Mata Kuliah
+                        <div className="rounded-lg border border-[#e8d5d5] border-t-[3px] border-t-[#800000] bg-white px-5 py-4">
+                            <div className="text-sm font-semibold text-[#5f5757]">
+                                3. Mata Kuliah
+                            </div>
+                            <div className="mt-0.5 text-[22px] font-bold text-[#800000]">
+                                {totalSksKurikulum}{" "}
+                                <span className="text-sm font-semibold text-[#5f5757]">
+                                    SKS Pendukung
+                                </span>
+                            </div>
                         </div>
-                        <div className="mt-0.5 text-[22px] font-bold text-[#800000]">
-                            {totalSksKurikulum}{" "}
-                            <span className="text-sm font-semibold text-[#5f5757]">
-                                SKS Pendukung
-                            </span>
-                        </div>
-                    </div>
-                </section>
+                    </section>
 
-                {/* PETA ALUR INTERAKTIF 3 KOLOM */}
-                {loading ? (
-                    <div className="space-y-3">
-                        <div className="h-12 animate-pulse rounded-lg bg-[#faf2f2]" />
-                        <div className="h-96 animate-pulse rounded-xl border border-[#ebd7d7] bg-[#faf2f2]" />
-                    </div>
-                ) : !activeProfil ? (
-                    <div className="rounded-xl border border-[#e8d5d5] bg-[#fff8f8] p-8 text-center text-sm text-[#5f5757]">
-                        Data peta kurikulum belum tersedia.
-                    </div>
-                ) : (
-                    <>
-                        <section
-                            ref={mapContainerRef}
-                            className="relative rounded-xl border border-[#e8d5d5] bg-white p-4 sm:p-6"
-                        >
-                            {/* SVG Connector Overlay (Desktop) */}
-                            <svg
-                                className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full lg:block"
-                                aria-hidden="true"
+                    {/* PETA ALUR INTERAKTIF 3 KOLOM */}
+                    {loading ? (
+                        <div className="space-y-3">
+                            <div className="h-12 animate-pulse rounded-lg bg-[#faf2f2]" />
+                            <div className="h-96 animate-pulse rounded-xl border border-[#ebd7d7] bg-[#faf2f2]" />
+                        </div>
+                    ) : !activeProfil ? (
+                        <div className="rounded-xl border border-[#e8d5d5] bg-[#fff8f8] p-8 text-center text-sm text-[#5f5757]">
+                            Data peta kurikulum belum tersedia.
+                        </div>
+                    ) : (
+                        <>
+                            <section
+                                ref={mapContainerRef}
+                                className="relative rounded-xl border border-[#e8d5d5] bg-white p-4 sm:p-6"
                             >
-                                {lines.map((line) => {
-                                    const midX = (line.x1 + line.x2) / 2;
-                                    const d = `M ${line.x1} ${line.y1} C ${midX} ${line.y1}, ${midX} ${line.y2}, ${line.x2} ${line.y2}`;
-                                    const isPrimary = line.kind === "profil-cpl";
-                                    const baseOpacity = line.focused
-                                        ? 0.9
-                                        : focusedCplId || focusedMkId
-                                            ? 0.1
-                                            : isPrimary
-                                                ? 0.28
-                                                : 0.2;
+                                {/* SVG Connector Overlay (Desktop) */}
+                                <svg
+                                    className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full lg:block"
+                                    aria-hidden="true"
+                                >
+                                    {lines.map((line) => {
+                                        const midX = (line.x1 + line.x2) / 2;
+                                        const d = `M ${line.x1} ${line.y1} C ${midX} ${line.y1}, ${midX} ${line.y2}, ${line.x2} ${line.y2}`;
+                                        const isPrimary = line.kind === "profil-cpl";
+                                        const baseOpacity = line.focused
+                                            ? 0.9
+                                            : focusedCplId || focusedMkId
+                                                ? 0.1
+                                                : isPrimary
+                                                    ? 0.28
+                                                    : 0.2;
 
-                                    return (
-                                        <g key={line.id}>
-                                            <path
-                                                d={d}
-                                                fill="none"
-                                                stroke={isPrimary ? "#800000" : "#b84a4a"}
-                                                strokeOpacity={baseOpacity * 0.45}
-                                                strokeWidth={line.focused ? 3 : 2}
-                                            />
-                                            <path
-                                                d={d}
-                                                fill="none"
-                                                stroke={isPrimary ? "#800000" : "#9e2a2a"}
-                                                strokeOpacity={baseOpacity}
-                                                strokeWidth={line.focused ? 2.6 : 1.75}
-                                                className="obe-flow-line"
-                                            />
-                                        </g>
-                                    );
-                                })}
-                            </svg>
+                                        return (
+                                            <g key={line.id}>
+                                                <path
+                                                    d={d}
+                                                    fill="none"
+                                                    stroke={isPrimary ? "#800000" : "#b84a4a"}
+                                                    strokeOpacity={baseOpacity * 0.45}
+                                                    strokeWidth={line.focused ? 3 : 2}
+                                                />
+                                                <path
+                                                    d={d}
+                                                    fill="none"
+                                                    stroke={isPrimary ? "#800000" : "#9e2a2a"}
+                                                    strokeOpacity={baseOpacity}
+                                                    strokeWidth={line.focused ? 2.6 : 1.75}
+                                                    className="obe-flow-line"
+                                                />
+                                            </g>
+                                        );
+                                    })}
+                                </svg>
 
-                            {/* Toolbar Status & Reset */}
-                            <div className="relative z-20 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ebd2d2] bg-[#fff9f9] px-4 py-3">
-                                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                                    <span className="rounded-full bg-[#800000] px-2.5 py-0.5 text-xs font-semibold text-white">
-                                        Alur Aktif
-                                    </span>
-                                    <span className="font-bold text-[#800000]">
-                                        {activeProfil.judul}
-                                    </span>
-                                    {activeCpl && (
-                                        <>
-                                            <span className="font-semibold text-[#800000]">→</span>
-                                            <span className="rounded-md bg-[#fbf0f0] px-2.5 py-0.5 font-bold text-[#800000] ring-1 ring-[#e2bebe]">
-                                                {activeCpl.kode_cpl}
-                                            </span>
-                                        </>
-                                    )}
-                                    <span className="text-[#5f5757]">
-                                        • {highlightedCplIds.size} CPL &amp; {highlightedMkIds.size}{" "}
-                                        MK tersorot
-                                    </span>
+                                {/* Toolbar Status & Reset */}
+                                <div className="relative z-20 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ebd2d2] bg-[#fff9f9] px-4 py-3">
+                                    <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                                        <span className="rounded-full bg-[#800000] px-2.5 py-0.5 text-xs font-semibold text-white">
+                                            Alur Aktif
+                                        </span>
+                                        <span className="font-bold text-[#800000]">
+                                            {activeProfil.judul}
+                                        </span>
+                                        {activeCpl && (
+                                            <>
+                                                <span className="font-semibold text-[#800000]">→</span>
+                                                <span className="rounded-md bg-[#fbf0f0] px-2.5 py-0.5 font-bold text-[#800000] ring-1 ring-[#e2bebe]">
+                                                    {activeCpl.kode_cpl}
+                                                </span>
+                                            </>
+                                        )}
+                                        <span className="text-[#5f5757]">
+                                            • {highlightedCplIds.size} CPL &amp; {highlightedMkIds.size}{" "}
+                                            MK tersorot
+                                        </span>
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                        {(selectedCplId !== null || selectedMkId !== null) && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setSelectedCplId(null);
+                                                    setSelectedMkId(null);
+                                                }}
+                                                className="rounded-lg border border-[#dbb4b4] bg-white px-3 py-1.5 text-xs font-semibold text-[#800000] transition hover:bg-[#fbf0f0]"
+                                            >
+                                                Tampilkan Semua Alur Profil
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
 
-                                <div className="flex items-center gap-2">
-                                    {(selectedCplId !== null || selectedMkId !== null) && (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setSelectedCplId(null);
-                                                setSelectedMkId(null);
-                                            }}
-                                            className="rounded-lg border border-[#dbb4b4] bg-white px-3 py-1.5 text-xs font-semibold text-[#800000] transition hover:bg-[#fbf0f0]"
+                                {/* 3 Kolom Alur */}
+                                <div className="relative z-20 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+                                    {/* KOLOM 1: PROFIL LULUSAN */}
+                                    <div className="space-y-3 lg:col-span-4">
+                                        <div className="flex items-center justify-between border-b border-[#e8d5d5] pb-2.5">
+                                            <div className="flex items-center gap-2">
+                                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#800000] text-xs font-bold text-white">
+                                                    1
+                                                </span>
+                                                <h2 className="text-sm font-bold text-[#800000] sm:text-base">
+                                                    Profil Lulusan
+                                                </h2>
+                                            </div>
+                                            <span className="text-[11px] font-medium text-[#6f6262]">
+                                                {profils.length} Profil
+                                            </span>
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            {profils.map((profil, idx) => {
+                                                const isSelected = profil.id === activeProfil.id;
+                                                return (
+                                                    <button
+                                                        key={profil.id}
+                                                        ref={(el) => {
+                                                            profilNodeRefs.current[profil.id] = el;
+                                                        }}
+                                                        type="button"
+                                                        onClick={() => handleSelectProfil(profil.id)}
+                                                        className={`w-full rounded-xl border p-4 text-left transition-all duration-200 ${isSelected
+                                                                ? "border-[#800000] bg-[#800000] text-white shadow-md"
+                                                                : "border-[#e8d5d5] bg-[#fff9f9] text-[#222222] hover:border-[#800000]/60 hover:bg-[#fff2f2]"
+                                                            }`}
+                                                    >
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span
+                                                                className={`text-[11px] font-bold uppercase tracking-wider ${isSelected ? "text-white/85" : "text-[#800000]"
+                                                                    }`}
+                                                            >
+                                                                Profil #{idx + 1}
+                                                            </span>
+                                                            <span
+                                                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${isSelected
+                                                                        ? "bg-white text-[#800000]"
+                                                                        : "bg-[#f2e4e4] text-[#800000]"
+                                                                    }`}
+                                                            >
+                                                                {profil.cpls.length} CPL • {profil.mata_kuliahs.length} MK
+                                                            </span>
+                                                        </div>
+                                                        <div className="mt-1.5 text-sm leading-snug font-bold">
+                                                            {profil.judul}
+                                                        </div>
+                                                        <div
+                                                            className={`mt-1 text-xs leading-relaxed ${isSelected ? "text-white/85" : "text-[#5f5757]"
+                                                                }`}
+                                                        >
+                                                            {profil.subjudul || "Peran Profesional OBE"}
+                                                        </div>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    {/* KOLOM 2: CAPAIAN PEMBELAJARAN LULUSAN (CPL) */}
+                                    <div className="space-y-3 lg:col-span-4">
+                                        <div className="flex items-center justify-between gap-2 border-b border-[#e8d5d5] pb-2.5">
+                                            <div className="flex items-center gap-2">
+                                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#800000] text-xs font-bold text-white">
+                                                    2
+                                                </span>
+                                                <h2 className="text-sm font-bold text-[#800000] sm:text-base">
+                                                    Capaian Pembelajaran (CPL)
+                                                </h2>
+                                            </div>
+                                            <span className="text-[11px] font-medium text-[#6f6262]">
+                                                Klik / hover fokus
+                                            </span>
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            {activeProfil.cpls.map((cpl) => {
+                                                const isHighlighted = highlightedCplIds.has(cpl.id);
+                                                const isClicked = selectedCplId === cpl.id;
+
+                                                return (
+                                                    <button
+                                                        key={cpl.id}
+                                                        ref={(el) => {
+                                                            cplNodeRefs.current[cpl.id] = el;
+                                                        }}
+                                                        type="button"
+                                                        onClick={() => handleSelectCpl(cpl.id)}
+                                                        onMouseEnter={() => setHoveredCplId(cpl.id)}
+                                                        onMouseLeave={() => setHoveredCplId(null)}
+                                                        className={`obe-pop w-full rounded-xl border p-4 text-left transition-all duration-200 ${isClicked
+                                                                ? "border-[#800000] bg-[#800000] text-white shadow-md ring-2 ring-[#800000]/25"
+                                                                : isHighlighted
+                                                                    ? "border-[#d8b4b4] bg-[#fff9f9] text-[#222222] hover:border-[#800000]"
+                                                                    : "border-[#eee2e2] bg-white/80 text-[#8a7d7d] opacity-50 hover:opacity-90"
+                                                            }`}
+                                                    >
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span
+                                                                className={`text-sm font-bold ${isClicked ? "text-white" : "text-[#800000]"
+                                                                    }`}
+                                                            >
+                                                                {cpl.kode_cpl}
+                                                            </span>
+                                                            <span
+                                                                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${isClicked
+                                                                        ? "bg-white/15 text-white"
+                                                                        : "bg-[#f8ecec] text-[#800000]"
+                                                                    }`}
+                                                            >
+                                                                {isClicked ? "Terkunci • Alur MK →" : "Telusuri →"}
+                                                            </span>
+                                                        </div>
+                                                        <p
+                                                            className={`mt-2 text-xs leading-relaxed sm:text-[13px] ${isClicked ? "text-white/95" : "text-[#4f4747]"
+                                                                }`}
+                                                        >
+                                                            {cpl.deskripsi}
+                                                        </p>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    {/* KOLOM 3: MATA KULIAH PENDUKUNG */}
+                                    <div className="space-y-3 lg:col-span-4">
+                                        <div className="flex items-center justify-between gap-2 border-b border-[#e8d5d5] pb-2.5">
+                                            <div className="flex items-center gap-2">
+                                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#800000] text-xs font-bold text-white">
+                                                    3
+                                                </span>
+                                                <h2 className="text-sm font-bold text-[#800000] sm:text-base">
+                                                    Mata Kuliah Pendukung
+                                                </h2>
+                                            </div>
+                                            <span className="rounded-full bg-[#f5e8e8] px-2.5 py-0.5 text-xs font-bold text-[#800000]">
+                                                {filteredMks.length} MK
+                                            </span>
+                                        </div>
+
+                                        <input
+                                            type="text"
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            placeholder="Cari kode / nama mata kuliah / semester..."
+                                            className="w-full rounded-lg border border-[#e2c6c6] bg-[#fffafa] px-3.5 py-2 text-xs text-[#222222] placeholder-[#8c7e7e] focus:border-[#800000] focus:bg-white focus:outline-none"
+                                        />
+
+                                        <div
+                                            ref={mkListContainerRef}
+                                            className="max-h-[600px] space-y-2.5 overflow-y-auto pr-1"
                                         >
-                                            Tampilkan Semua Alur Profil
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
+                                            {filteredMks.map((mk) => {
+                                                const isHighlighted = highlightedMkIds.has(mk.id);
+                                                const isClicked = selectedMkId === mk.id;
 
-                            {/* 3 Kolom Alur */}
-                            <div className="relative z-20 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-                                {/* KOLOM 1: PROFIL LULUSAN */}
-                                <div className="space-y-3 lg:col-span-4">
-                                    <div className="flex items-center justify-between border-b border-[#e8d5d5] pb-2.5">
-                                        <div className="flex items-center gap-2">
-                                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#800000] text-xs font-bold text-white">
-                                                1
-                                            </span>
-                                            <h2 className="text-sm font-bold text-[#800000] sm:text-base">
-                                                Profil Lulusan
-                                            </h2>
-                                        </div>
-                                        <span className="text-[11px] font-medium text-[#6f6262]">
-                                            {profils.length} Profil
-                                        </span>
-                                    </div>
-
-                                    <div className="space-y-3">
-                                        {profils.map((profil, idx) => {
-                                            const isSelected = profil.id === activeProfil.id;
-                                            return (
-                                                <button
-                                                    key={profil.id}
-                                                    ref={(el) => {
-                                                        profilNodeRefs.current[profil.id] = el;
-                                                    }}
-                                                    type="button"
-                                                    onClick={() => handleSelectProfil(profil.id)}
-                                                    className={`w-full rounded-xl border p-4 text-left transition-all duration-200 ${isSelected
-                                                        ? "border-[#800000] bg-[#800000] text-white shadow-md"
-                                                        : "border-[#e8d5d5] bg-[#fff9f9] text-[#222222] hover:border-[#800000]/60 hover:bg-[#fff2f2]"
-                                                        }`}
-                                                >
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <span
-                                                            className={`text-[11px] font-bold uppercase tracking-wider ${isSelected ? "text-white/85" : "text-[#800000]"
-                                                                }`}
-                                                        >
-                                                            Profil #{idx + 1}
-                                                        </span>
-                                                        <span
-                                                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${isSelected
-                                                                ? "bg-white text-[#800000]"
-                                                                : "bg-[#f2e4e4] text-[#800000]"
-                                                                }`}
-                                                        >
-                                                            {profil.cpls.length} CPL • {profil.mata_kuliahs.length} MK
-                                                        </span>
-                                                    </div>
-                                                    <div className="mt-1.5 text-sm leading-snug font-bold">
-                                                        {profil.judul}
-                                                    </div>
-                                                    <div
-                                                        className={`mt-1 text-xs leading-relaxed ${isSelected ? "text-white/85" : "text-[#5f5757]"
+                                                return (
+                                                    <button
+                                                        key={mk.id}
+                                                        ref={(el) => {
+                                                            mkNodeRefs.current[mk.id] = el;
+                                                        }}
+                                                        type="button"
+                                                        onClick={() => handleSelectMk(mk.id)}
+                                                        onMouseEnter={() => setHoveredMkId(mk.id)}
+                                                        onMouseLeave={() => setHoveredMkId(null)}
+                                                        className={`obe-pop flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-all duration-200 ${isClicked
+                                                                ? "border-[#800000] bg-[#fff0f0] shadow-sm ring-1 ring-[#800000]"
+                                                                : isHighlighted
+                                                                    ? "border-[#e6cece] bg-white hover:border-[#800000]/70 hover:bg-[#fff9f9]"
+                                                                    : "border-[#f0e5e5] bg-[#fcfafa] opacity-45 hover:opacity-85"
                                                             }`}
                                                     >
-                                                        {profil.subjudul || "Peran Profesional OBE"}
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* KOLOM 2: CAPAIAN PEMBELAJARAN LULUSAN (CPL) */}
-                                <div className="space-y-3 lg:col-span-4">
-                                    <div className="flex items-center justify-between gap-2 border-b border-[#e8d5d5] pb-2.5">
-                                        <div className="flex items-center gap-2">
-                                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#800000] text-xs font-bold text-white">
-                                                2
-                                            </span>
-                                            <h2 className="text-sm font-bold text-[#800000] sm:text-base">
-                                                Capaian Pembelajaran (CPL)
-                                            </h2>
-                                        </div>
-                                        <span className="text-[11px] font-medium text-[#6f6262]">
-                                            Klik / hover fokus
-                                        </span>
-                                    </div>
-
-                                    <div className="space-y-3">
-                                        {activeProfil.cpls.map((cpl) => {
-                                            const isHighlighted = highlightedCplIds.has(cpl.id);
-                                            const isClicked = selectedCplId === cpl.id;
-
-                                            return (
-                                                <button
-                                                    key={cpl.id}
-                                                    ref={(el) => {
-                                                        cplNodeRefs.current[cpl.id] = el;
-                                                    }}
-                                                    type="button"
-                                                    onClick={() => handleSelectCpl(cpl.id)}
-                                                    onMouseEnter={() => setHoveredCplId(cpl.id)}
-                                                    onMouseLeave={() => setHoveredCplId(null)}
-                                                    className={`obe-pop w-full rounded-xl border p-4 text-left transition-all duration-200 ${isClicked
-                                                        ? "border-[#800000] bg-[#800000] text-white shadow-md ring-2 ring-[#800000]/25"
-                                                        : isHighlighted
-                                                            ? "border-[#d8b4b4] bg-[#fff9f9] text-[#222222] hover:border-[#800000]"
-                                                            : "border-[#eee2e2] bg-white/80 text-[#8a7d7d] opacity-50 hover:opacity-90"
-                                                        }`}
-                                                >
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <span
-                                                            className={`text-sm font-bold ${isClicked ? "text-white" : "text-[#800000]"
-                                                                }`}
-                                                        >
-                                                            {cpl.kode_cpl}
-                                                        </span>
-                                                        <span
-                                                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${isClicked
-                                                                ? "bg-white/15 text-white"
-                                                                : "bg-[#f8ecec] text-[#800000]"
-                                                                }`}
-                                                        >
-                                                            {isClicked ? "Terkunci • Alur MK →" : "Telusuri →"}
-                                                        </span>
-                                                    </div>
-                                                    <p
-                                                        className={`mt-2 text-xs leading-relaxed sm:text-[13px] ${isClicked ? "text-white/95" : "text-[#4f4747]"
-                                                            }`}
-                                                    >
-                                                        {cpl.deskripsi}
-                                                    </p>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* KOLOM 3: MATA KULIAH PENDUKUNG */}
-                                <div className="space-y-3 lg:col-span-4">
-                                    <div className="flex items-center justify-between gap-2 border-b border-[#e8d5d5] pb-2.5">
-                                        <div className="flex items-center gap-2">
-                                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#800000] text-xs font-bold text-white">
-                                                3
-                                            </span>
-                                            <h2 className="text-sm font-bold text-[#800000] sm:text-base">
-                                                Mata Kuliah Pendukung
-                                            </h2>
-                                        </div>
-                                        <span className="rounded-full bg-[#f5e8e8] px-2.5 py-0.5 text-xs font-bold text-[#800000]">
-                                            {filteredMks.length} MK
-                                        </span>
-                                    </div>
-
-                                    <input
-                                        type="text"
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                        placeholder="Cari kode / nama mata kuliah / semester..."
-                                        className="w-full rounded-lg border border-[#e2c6c6] bg-[#fffafa] px-3.5 py-2 text-xs text-[#222222] placeholder-[#8c7e7e] focus:border-[#800000] focus:bg-white focus:outline-none"
-                                    />
-
-                                    <div
-                                        ref={mkListContainerRef}
-                                        className="max-h-[600px] space-y-2.5 overflow-y-auto pr-1"
-                                    >
-                                        {filteredMks.map((mk) => {
-                                            const isHighlighted = highlightedMkIds.has(mk.id);
-                                            const isClicked = selectedMkId === mk.id;
-
-                                            return (
-                                                <button
-                                                    key={mk.id}
-                                                    ref={(el) => {
-                                                        mkNodeRefs.current[mk.id] = el;
-                                                    }}
-                                                    type="button"
-                                                    onClick={() => handleSelectMk(mk.id)}
-                                                    onMouseEnter={() => setHoveredMkId(mk.id)}
-                                                    onMouseLeave={() => setHoveredMkId(null)}
-                                                    className={`obe-pop flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-all duration-200 ${isClicked
-                                                        ? "border-[#800000] bg-[#fff0f0] shadow-sm ring-1 ring-[#800000]"
-                                                        : isHighlighted
-                                                            ? "border-[#e6cece] bg-white hover:border-[#800000]/70 hover:bg-[#fff9f9]"
-                                                            : "border-[#f0e5e5] bg-[#fcfafa] opacity-45 hover:opacity-85"
-                                                        }`}
-                                                >
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="rounded bg-[#fdf1f1] px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-[#800000]">
-                                                                {mk.kode_mk}
-                                                            </span>
-                                                            <span className="text-[11px] font-medium text-[#6f6262]">
-                                                                Semester {mk.semester}
-                                                            </span>
+                                                        <div className="min-w-0 flex-1">
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="rounded bg-[#fdf1f1] px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-[#800000]">
+                                                                    {mk.kode_mk}
+                                                                </span>
+                                                                <span className="text-[11px] font-medium text-[#6f6262]">
+                                                                    Semester {mk.semester}
+                                                                </span>
+                                                            </div>
+                                                            <div className="mt-1 text-xs leading-snug font-semibold text-[#222222] sm:text-[13px]">
+                                                                {mk.nama_mk}
+                                                            </div>
                                                         </div>
-                                                        <div className="mt-1 text-xs leading-snug font-semibold text-[#222222] sm:text-[13px]">
-                                                            {mk.nama_mk}
-                                                        </div>
-                                                    </div>
 
-                                                    <span className="shrink-0 rounded-full bg-[#f2e4e4] px-2.5 py-1 text-[11px] font-bold text-[#800000]">
-                                                        {mk.sks} SKS
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
+                                                        <span className="shrink-0 rounded-full bg-[#f2e4e4] px-2.5 py-1 text-[11px] font-bold text-[#800000]">
+                                                            {mk.sks} SKS
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </section>
+                            </section>
 
-                        {/* RINGKASAN DESKRIPSI & KETERHUBUNGAN PROFIL AKTIF */}
-                        <section className="mt-6 space-y-4">
-                            <div className="rounded-r-lg border border-[#f2dede] border-l-4 border-l-[#800000] bg-[#fff8f8] px-4 py-3.5">
-                                <div className="mb-1 text-sm font-bold text-[#800000]">
-                                    1. Deskripsi Peran Profesional — {activeProfil.judul}
+                            {/* RINGKASAN DESKRIPSI & KETERHUBUNGAN PROFIL AKTIF */}
+                            <section className="mt-6 space-y-4">
+                                <div className="rounded-r-lg border border-[#f2dede] border-l-4 border-l-[#800000] bg-[#fff8f8] px-4 py-3.5">
+                                    <div className="mb-1 text-sm font-bold text-[#800000]">
+                                        1. Deskripsi Peran Profesional — {activeProfil.judul}
+                                    </div>
+                                    <p className="text-sm leading-relaxed text-[#3a3030]">
+                                        {activeProfil.deskripsi}
+                                    </p>
                                 </div>
-                                <p className="text-sm leading-relaxed text-[#3a3030]">
-                                    {activeProfil.deskripsi}
-                                </p>
-                            </div>
 
-                            <div className="rounded-lg bg-[#800000] px-5 py-4 text-white">
-                                <div className="mb-1 text-sm font-bold">
-                                    Ringkasan Keterhubungan (Poin 1, 2, dan 3)
+                                <div className="rounded-lg bg-[#800000] px-5 py-4 text-white">
+                                    <div className="mb-1 text-sm font-bold">
+                                        Ringkasan Keterhubungan (Poin 1, 2, dan 3)
+                                    </div>
+                                    <p className="text-sm leading-relaxed text-white/95">
+                                        {activeProfil.ringkasan_keterhubungan}
+                                    </p>
                                 </div>
-                                <p className="text-sm leading-relaxed text-white/95">
-                                    {activeProfil.ringkasan_keterhubungan}
-                                </p>
-                            </div>
-                        </section>
-                    </>
-                )}
+                            </section>
+                        </>
+                    )}
 
-                {/* CATATAN OBE */}
-                <footer className="mt-7 rounded-r-xl border border-[#f2dede] border-l-4 border-l-[#800000] bg-[#fff8f8] px-5 py-4">
-                    <div className="mb-1 text-sm font-semibold text-[#800000]">
-                        Penjelasan Konsep Peta Kurikulum OBE
-                    </div>
-                    <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#4f4747]">
-                        <li>
-                            <strong>Pendekatan Outcome-Based Education (OBE)</strong> menyusun
-                            kurikulum secara terbalik (<em>backward design</em>): dari Profil
-                            Lulusan, diturunkan ke CPL, lalu didukung oleh Mata Kuliah yang
-                            relevan.
-                        </li>
-                        <li>
-                            Setiap mata kuliah memiliki keterikatan langsung (
-                            <em>constructive alignment</em>) terhadap pemenuhan CPL dan
-                            pembentukan profil lulusan mahasiswa Fakultas Hukum UNPAM.
-                        </li>
-                    </ul>
-                </footer>
+                    {/* TABEL KOMPONEN PENILAIAN CBL, PjBL, DAN CPjBL */}
+                    <TabelKomponenPenilaian data={penilaian} />
+
+                    {/* CATATAN OBE */}
+                    <footer className="mt-7 rounded-r-xl border border-[#f2dede] border-l-4 border-l-[#800000] bg-[#fff8f8] px-5 py-4">
+                        <div className="mb-1 text-sm font-semibold text-[#800000]">
+                            Penjelasan Konsep Peta Kurikulum OBE
+                        </div>
+                        <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#4f4747]">
+                            <li>
+                                <strong>Pendekatan Outcome-Based Education (OBE)</strong> menyusun
+                                kurikulum secara terbalik (<em>backward design</em>): dari Profil
+                                Lulusan, diturunkan ke CPL, lalu didukung oleh Mata Kuliah yang
+                                relevan.
+                            </li>
+                            <li>
+                                Setiap mata kuliah memiliki keterikatan langsung (
+                                <em>constructive alignment</em>) terhadap pemenuhan CPL dan
+                                pembentukan profil lulusan mahasiswa Fakultas Hukum UNPAM.
+                            </li>
+                        </ul>
+                    </footer>
+                </div>
             </div>
-        </div></NavbarPublic>
+        </NavbarPublic>
     );
 }

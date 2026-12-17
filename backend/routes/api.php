@@ -14,6 +14,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/publik/kurikulum-peta', [KurikulumController::class, 'publik']);
     Route::get('/publik/navigasi', [PengaturanNavigasiController::class, 'publik']);
     Route::get('/publik/rektorat', [PengaturanRektoratController::class, 'publik']);
+    Route::get('/publik/kurikulum-penilaian', [KurikulumPenilaianController::class, 'publik']);
 
     // Admin
     Route::middleware('auth:sanctum')->group(function () {
@@ -40,6 +41,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/kurikulum-peta/{id}/mata-kuliah/{mkId}', [KurikulumController::class, 'updateMataKuliah']);
         Route::delete('/kurikulum-peta/{id}/mata-kuliah/{mkId}', [KurikulumController::class, 'destroyMataKuliah']);
         Route::post('/kurikulum-peta/seed-default', [KurikulumController::class, 'seedDefault']);
+        Route::get('/kurikulum-penilaian', [KurikulumController::class, 'showPenilaian']);
+        Route::put('/kurikulum-penilaian', [KurikulumController::class, 'updatePenilaian']);
 
         // Rektorat (di dalam auth:sanctum & sesuai path API_V1_BASE)
         Route::prefix('admin')->group(function () {

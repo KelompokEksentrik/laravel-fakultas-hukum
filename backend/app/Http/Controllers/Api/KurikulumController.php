@@ -291,4 +291,127 @@ class KurikulumController extends Controller
             'data' => KurikulumProfil::with(['cpls', 'mataKuliahs'])->orderBy('urutan')->get(),
         ]);
     }
+    private function defaultPenilaian(): array
+    {
+        return [
+            'judul_banner' => 'KOMPONEN PENILAIAN CBL, PjBL, DAN CPjBL',
+            'kolom_komponen' => 'Komponen Penilaian',
+            'kolom_cbl' => 'CBL',
+            'kolom_pjbl' => 'PjBL',
+            'kolom_cpjbl' => 'CPjBL',
+            'baris' => [
+                [
+                    'id' => 'row-1',
+                    'komponen' => 'Kuis',
+                    'cbl' => '5%',
+                    'pjbl' => '5%',
+                    'cpjbl' => '5%',
+                    'cbl_badge' => 'none',
+                    'pjbl_badge' => 'none',
+                    'cpjbl_badge' => 'none',
+                ],
+                [
+                    'id' => 'row-2',
+                    'komponen' => 'Aktivitas Partisipatif',
+                    'cbl' => '50%',
+                    'pjbl' => '—',
+                    'cpjbl' => '20% (Fase 1)',
+                    'cbl_badge' => 'gold',
+                    'pjbl_badge' => 'none',
+                    'cpjbl_badge' => 'sky',
+                ],
+                [
+                    'id' => 'row-3',
+                    'komponen' => 'Hasil Proyek',
+                    'cbl' => '—',
+                    'pjbl' => '50%',
+                    'cpjbl' => '30% (Fase 2–3)',
+                    'cbl_badge' => 'none',
+                    'pjbl_badge' => 'gold',
+                    'cpjbl_badge' => 'sky',
+                ],
+                [
+                    'id' => 'row-4',
+                    'komponen' => 'UTS',
+                    'cbl' => '20%',
+                    'pjbl' => '20%',
+                    'cpjbl' => '20%',
+                    'cbl_badge' => 'none',
+                    'pjbl_badge' => 'none',
+                    'cpjbl_badge' => 'none',
+                ],
+                [
+                    'id' => 'row-5',
+                    'komponen' => 'UAS',
+                    'cbl' => '25%',
+                    'pjbl' => '25%',
+                    'cpjbl' => '25%',
+                    'cbl_badge' => 'none',
+                    'pjbl_badge' => 'none',
+                    'cpjbl_badge' => 'none',
+                ],
+            ],
+            'label_total' => 'TOTAL',
+            'total_cbl' => '100%',
+            'total_pjbl' => '100%',
+            'total_cpjbl' => '100%',
+            'catatan_bawah' => 'CBL menilai proses analisis kasus; PjBL menilai hasil proyek; CPjBL menilai keduanya secara terintegrasi.',
+        ];
+    }
+
+    private function getOrCreatePenilaian(): \App\Models\KurikulumPenilaian
+    {
+        $record = \App\Models\KurikulumPenilaian::first();
+        if (! $record) {
+            $record = \App\Models\KurikulumPenilaian::create($this->defaultPenilaian());
+        }
+        return $record;
+    }
+
+    public function penilaianPublik(): JsonResponse
+    {
+        return response()->json([
+            'data' => $this->getOrCreatePenilaian(),
+        ]);
+    }
+
+    public function showPenilaian(): JsonResponse
+    {
+        return response()->json([
+            'data' => $this->getOrCreatePenilaian(),
+        ]);
+    }
+
+    public function updatePenilaian(Request $request): JsonResponse
+    {
+        $validasi = $request->validate([
+            'judul_banner' => 'required|string|max:255',
+            'kolom_komponen' => 'required|string|max:100',
+            'kolom_cbl' => 'required|string|max:100',
+            'kolom_pjbl' => 'required|string|max:100',
+            'kolom_cpjbl' => 'required|string|max:100',
+            'baris' => 'required|array|min:1',
+            'baris.*.id' => 'required|string',
+            'baris.*.komponen' => 'required|string|max:255',
+            'baris.*.cbl' => 'required|string|max:100',
+            'baris.*.pjbl' => 'required|string|max:100',
+            'baris.*.cpjbl' => 'required|string|max:100',
+            'baris.*.cbl_badge' => 'nullable|in:none,gold,sky',
+            'baris.*.pjbl_badge' => 'nullable|in:none,gold,sky',
+            'baris.*.cpjbl_badge' => 'nullable|in:none,gold,sky',
+            'label_total' => 'required|string|max:100',
+            'total_cbl' => 'required|string|max:100',
+            'total_pjbl' => 'required|string|max:100',
+            'total_cpjbl' => 'required|string|max:100',
+            'catatan_bawah' => 'nullable|string',
+        ]);
+
+        $record = $this->getOrCreatePenilaian();
+        $record->update($validasi);
+
+        return response()->json([
+            'pesan' => 'Komponen penilaian CBL, PjBL, dan CPjBL berhasil diperbarui.',
+            'data' => $record->fresh(),
+        ]);
+    }
 }
